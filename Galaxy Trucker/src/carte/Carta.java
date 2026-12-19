@@ -108,9 +108,9 @@ public class Carta {
      */
 	void applicaEffetti(Nave naveLeader)
 	{
-		if (this.getGiorniVolo()<0) {
-    		naveLeader.addGiorniVolo(ggVolo);
-    	} else {
+		if (this.getGiorniVolo() < 0) {
+    		naveLeader.addGiorniVolo(-ggVolo);
+    	} else if (this.getGiorniVolo() > 0) {
     		naveLeader.minusGiorniVolo(ggVolo);
     	}
     	naveLeader.setCreditoVolo(naveLeader.getCreditoVolo()+credito);
@@ -123,12 +123,13 @@ public class Carta {
     		}
     	}
     	if ( equipaggio <0 ) {
-    		naveLeader.setEquipaggioABordo(naveLeader.getEquipaggioABordo()+equipaggio);
+    		naveLeader.setEquipaggioABordo(Math.max(0, naveLeader.getEquipaggioABordo()+equipaggio));
     	}
 	}
     void attivaCarta(Gioco flotta) { 
     	
     	List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
+    	if (ordinate.isEmpty()) return;
     	Nave naveLeader = ordinate.get(0);
     	
     	applicaEffetti(naveLeader);

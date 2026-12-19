@@ -29,12 +29,6 @@ public class main {
 	        mazzo.pescaAttivaEffetto(na);
 	        */
 	        
-		Gioco gioco=new Gioco(1,Livello.I);
-		gioco.getMucchio();
-		
-	        
-		Mazzo mazzo = new Mazzo(false);
-		mazzo.rivelaCarteMazzo();
 		Interfaccia.main(args);  //Per eseguire il main della interfaccia
 		
 }

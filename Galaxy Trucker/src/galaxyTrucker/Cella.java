@@ -54,7 +54,7 @@ public class Cella {
 		return connesso;
 	}
 	
-	public void setConnesso(Boolean connesso) {
+	public void setConnesso(boolean connesso) {
 		this.connesso=connesso;
 	}
 }

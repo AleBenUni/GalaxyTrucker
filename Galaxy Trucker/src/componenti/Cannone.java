@@ -14,6 +14,7 @@ public class Cannone extends Componente{
 		return nCannoni;
 	}
 	
+	@Override
 	public boolean ruotaComponenteOrario(int gradi) {
 		if(super.ruotaComponenteOrario(gradi)) {
 			int nRotazioni=gradiToRotazioni(gradi);
@@ -30,7 +31,7 @@ public class Cannone extends Componente{
 		if(posCannoni==Lato.up)
 			return nCannoni;
 		else
-			return nCannoni/2;
+			return nCannoni / 2.0f;
 	}
 	
 	public Lato getPosCannoni() {

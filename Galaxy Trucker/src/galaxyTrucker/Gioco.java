@@ -32,7 +32,7 @@ public class Gioco {
 	}
 	
 	public Nave getNave(int nave) {
-		if(nave>=0 || nave<nGiocatori)
+		if(nave>=0 && nave<nGiocatori)
 			return this.nave[nave];
 		else
 			return null;

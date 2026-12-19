@@ -1,7 +1,9 @@
 package carte;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;  //questa mi permette di rimuovere Map da Map.Entry nei cicli che interessano le Mappe 
 import java.util.Random;
@@ -12,7 +14,7 @@ import galaxyTrucker.Gioco;
 import galaxyTrucker.Nave;
 
 public class Mazzo {
-	String CSV = "src\\carte\\carte.csv";
+	String CSV = "src/carte/carte.csv";
 	Map<Integer, Carta> mazzo;
 	private Random r = new Random();
 	
@@ -22,14 +24,10 @@ public class Mazzo {
             if (mazzo == null) {
             	System.err.printf("Verra generato un mazzo vuoto\n");
             	Empty();
-            } else { 
-            	mazzo = CaricaCSV.loadMap(CSV);
-   //         System.out.printf("Il mazzo di 50 carte è pronto\n");
             }
-            
-           
         } catch (IOException e) {
         	 e.printStackTrace();
+        	 Empty();
         	 System.err.printf("Il mazzo di 0 carte è pronto\n");
         }
 	}
@@ -82,19 +80,17 @@ public class Mazzo {
 		if (mazzo.isEmpty()) {
             return null;
         }
-		int contatore=0;
-		Carta carta;
-		Integer idCasuale = 0;
-		do {
-			idCasuale = Casuale();
-			carta = mazzo.get(idCasuale);
-			if (carta.getLivello() == livello) {
-	            return mazzo.remove(idCasuale);
-	        } else {
-	        	contatore++;
-	        }
-		}while(contatore<2000);
-		return null;
+		List<Integer> candidati = new ArrayList<>();
+		for (Entry<Integer, Carta> entry : mazzo.entrySet()) {
+			if (entry.getValue().getLivello() == livello) {
+				candidati.add(entry.getKey());
+			}
+		}
+		if (candidati.isEmpty()) {
+			return null;
+		}
+		Integer idCasuale = candidati.get(r.nextInt(candidati.size()));
+		return mazzo.remove(idCasuale);
 	}
 	
 	public void trasferisciCartaDaMazzo(Livello carta, Mazzo dacuiTrasferire) {
@@ -121,8 +117,6 @@ public class Mazzo {
 	public void pescaAttivaEffetto(Gioco flotta) {
 		Carta pescata = pescadalMazzo();
 		pescata.attivaCarta(flotta);
-		pescata=null;
-		
 	}
 	
 	public int dimensioneMazzo()

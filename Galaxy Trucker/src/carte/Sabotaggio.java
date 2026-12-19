@@ -3,7 +3,7 @@ package carte;
 import java.util.List;
 import java.util.Random;
 
-import componenti.Componente;
+import galaxyTrucker.Cella;
 import galaxyTrucker.Gioco;
 import galaxyTrucker.Nave;
 import galaxyTrucker.Posizione;
@@ -23,42 +23,41 @@ public class Sabotaggio extends Carta {
 	@Override
 	 void attivaCarta(Gioco flotta) { 
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
-    	Nave naveLeader = ordinate.get(0);
-    	int equipNave = 3000;
-    	int naveBersaglio=0;
-    	Random rand = new Random();
-    	int tiroRiga =0;
-    	int tiroColonna =0;
-    	
-    	
-    	for (int i = 0; i < flotta.getNGiocatori(); i++) {
-    		naveLeader = ordinate.get(0);
-    		if (naveLeader.getEquipaggioABordo() < equipNave) {
-    			equipNave = naveLeader.getEquipaggioABordo() ;
-    			naveBersaglio=i;
-    		}
-    	}
-    	
-    	int i=0;
-    	for (i=0; i<3; i++) {
-	    	System.out.print("Player: " + ordinate.get(naveBersaglio).getColor() 
-	    			+ " sei sfortunato. Riceverai un colpo casuale da cui non ti puoi difendere\n" ); 
-	    	tiroRiga = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 3; 
-	    	tiroColonna = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 3; 
-	    	Componente comp = naveLeader.getCella(new Posizione(tiroRiga, tiroColonna)).getComponente();
-	    	if (comp != null ) {
-	    		naveLeader.eliminaComponente(tiroRiga, tiroColonna);
-	    		i = 4;
-	    		System.out.println("Meteorite innarestabile distrugge (" + tiroRiga + "," + tiroColonna + ").\n");
-	    		break;
-	    	}
-    	}
-    	System.out.println("Debug = "+i);
-    	if (i!=4) {
-    		System.out.println("Falso allarme, non sembrano arrivare colpi alla tua nave Player" + ordinate.get(naveBersaglio).getColor() + "\n");
-    	}
-    	
-    	
+		if (ordinate.isEmpty()) return;
+		int equipNave = Integer.MAX_VALUE;
+		int naveBersaglio = 0;
+		Random rand = new Random();
+
+		// Tra più navi in parità per minor equipaggio, resta selezionata quella più avanti (ordine di rotta)
+		for (int i = 0; i < ordinate.size(); i++) {
+			Nave n = ordinate.get(i);
+			if (n.getEquipaggioABordo() < equipNave) {
+				equipNave = n.getEquipaggioABordo();
+				naveBersaglio = i;
+			}
+		}
+
+		Nave bersaglio = ordinate.get(naveBersaglio);
+		System.out.println("Player " + bersaglio.getColor()
+				+ " sei sfortunato: la tua nave ha meno equipaggio e subisce un sabotaggio!");
+
+		boolean colpito = false;
+		for (int tentativo = 0; tentativo < 3; tentativo++) {
+			int tiroColonna = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 7 + bersaglio.getCentroCol();
+			int tiroRiga = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 7 + bersaglio.getCentroRighe();
+			Cella cella = bersaglio.getCella(new Posizione(tiroRiga, tiroColonna));
+			if (cella != null && cella.getComponente() != null) {
+				bersaglio.eliminaComponente(tiroRiga, tiroColonna);
+				bersaglio.eliminaDisconnessi();
+				colpito = true;
+				System.out.println("Sabotaggio inarrestabile distrugge il componente in (" + tiroRiga + "," + tiroColonna + ").\n");
+				break;
+			}
+		}
+
+		if (!colpito) {
+			System.out.println("Falso allarme, i sabotatori si arrendono senza danneggiare la nave di " + bersaglio.getColor() + ".\n");
+		}
 	}
 	
 }

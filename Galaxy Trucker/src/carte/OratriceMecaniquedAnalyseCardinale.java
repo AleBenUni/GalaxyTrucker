@@ -17,15 +17,22 @@ public class OratriceMecaniquedAnalyseCardinale extends Carta{
 	@Override
 	void attivaCarta(Gioco flotta) { 
 		System.out.println("\nE' tempo di giudicare il tuo viaggio, abbi fede nel tuo viaggio e sarai giustamente giustiziato!");
-		//Avverranno i diversi calcoli sui punteggi
-		//Manca settare e prendere il credito della nave di ogni giocatore
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
-		for (int i = 0; i < flotta.getNGiocatori(); i++) {
-			System.out.println("\nLa nave del giocatore " + ordinate.get(i).getColor() + " ha guadagnato " + (ordinate.get(i).calcolaPunteggio() + flotta.getNGiocatori()-i + ordinate.get(i).getCreditoVolo()));
+		if (ordinate.isEmpty()) return;
+
+		int moltiplicatore = (flotta.getLivello() != null) ? flotta.getLivello().getLivello() : 1;
+		for (int i = 0; i < ordinate.size(); i++) {
+			Nave nave = ordinate.get(i);
+			int premioOrdine = Math.max(0, (4 - i) * moltiplicatore);
+			int totale = nave.calcolaPunteggio() + premioOrdine + nave.getCreditoVolo();
+			System.out.println("\nLa nave del giocatore " + nave.getColor() + " ha guadagnato " + totale
+					+ " crediti (merci: " + nave.calcolaPunteggio() + ", arrivo: " + premioOrdine
+					+ ", crediti di volo: " + nave.getCreditoVolo() + ")");
 		}
-		System.out.println("\nAvete raggiunto tutti l'obbiettivo: fare soldi! E ne avete fatti. A chi importa se\r\n"
-				+ "qualche pagliaccio ne ha fatti di più? Anche se devo dire che il giocatore " + flotta.getNGiocatori()
-				+ " nella classifica mi ha deluso.\n" );
-		}
+		String ultimo = ordinate.get(ordinate.size() - 1).getColor();
+		System.out.println("\nAvete raggiunto tutti l'obiettivo: fare soldi! E ne avete fatti. A chi importa se\r\n"
+				+ "qualche pagliaccio ne ha fatti di più? Anche se devo dire che il giocatore " + ultimo
+				+ " in fondo alla classifica mi ha deluso.\n" );
+	}
 
 }

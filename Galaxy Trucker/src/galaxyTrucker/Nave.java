@@ -30,6 +30,7 @@ public class Nave {
 	public Nave(Livello livello, String colore) {
 		
 		this.giorniVolo=-1;
+		this.equipaggioABordo=2;
 		
 		switch(colore) {
 			case "red":
@@ -113,8 +114,7 @@ public class Nave {
 	}
 
 	public void setEquipaggioABordo(int equipaggioABordo) {
-		//bisognerebbe impedire di settare un equipaggio che superi il numero di cabine
-		this.equipaggioABordo = equipaggioABordo;
+		this.equipaggioABordo = Math.max(0, equipaggioABordo);
 	}
 
 	//
@@ -128,6 +128,14 @@ public class Nave {
 		return nColonne;
 	}
 	
+	public int getCentroRighe() {
+		return centroRighe;
+	}
+	
+	public int getCentroCol() {
+		return centroCol;
+	}
+	
 	public int getGiorniVolo() {
 		return giorniVolo;
 	}
@@ -137,12 +145,12 @@ public class Nave {
 	}
 	
 	public void addGiorniVolo(int giorni) {
-		if(giorni>=0)
+		if(giorni>0)
 			giorniVolo+=giorni;
 	}
 	
 	public void minusGiorniVolo(int giorni) {
-		if(giorni<=0)
+		if(giorni>0)
 			giorniVolo-=giorni;
 	}
 	
@@ -213,6 +221,39 @@ public class Nave {
 		return false;
 	}
 	
+	/**
+	 * Restituisce 1 se c'è un cannone singolo in portata (gratis),
+	 * 2 se c'è solo un cannone doppio (richiede 1 batteria), 0 se non c'è difesa.
+	 */
+	public int getTipoCannoneDifesa(Lato lato, int pos) {
+		boolean haDoppio = false;
+		for (int i = 0; i < nRighe; i++) {
+			for (int j = 0; j < nColonne; j++) {
+				Componente tmp = celle[i][j].getComponente();
+				if (tmp instanceof Cannone) {
+					Cannone cannone = (Cannone) tmp;
+					if (cannone.getPosCannoni() == lato) {
+						boolean inPortata = false;
+						if (lato == Lato.up) {
+							inPortata = (j == pos);
+						} else if (lato == Lato.dw) {
+							inPortata = (j - 1 <= pos && j + 1 >= pos);
+						} else {
+							inPortata = (i - 1 <= pos && i + 1 >= pos);
+						}
+						if (inPortata) {
+							if (cannone.getNCannoni() == 1) {
+								return 1;
+							}
+							haDoppio = true;
+						}
+					}
+				}
+			}
+		}
+		return haDoppio ? 2 : 0;
+	}
+
 	public int getSpazioStiva() {
 		Componente tmp;
 		int cont=0;
@@ -243,34 +284,43 @@ public class Nave {
 	
 	public boolean setStiva(Merce merce) {
 		Componente tmp;
-		for(int i=0;i<nRighe;i++)
-			for(int j=0;j<nColonne;j++) {
-				tmp=celle[i][j].getComponente();
-				if(tmp instanceof Stiva)
-					if(merce==Merce.rosso) {
-						if(((Stiva) tmp).isStivaSpeciale() && ((Stiva) tmp).getStivaUtilizzabile()>0)
-							return ((Stiva) tmp).addCarico(merce);
-					}	
-					else
-						if(!((Stiva) tmp).isStivaSpeciale() && ((Stiva) tmp).getStivaUtilizzabile()>0)
-							return ((Stiva) tmp).addCarico(merce);
-						
+		if (merce == Merce.rosso) {
+			for (int i = 0; i < nRighe; i++)
+				for (int j = 0; j < nColonne; j++) {
+					tmp = celle[i][j].getComponente();
+					if (tmp instanceof Stiva && ((Stiva) tmp).isStivaSpeciale() && ((Stiva) tmp).getStivaUtilizzabile() > 0)
+						return ((Stiva) tmp).addCarico(merce);
+				}
+			return false;
+		}
+		// Per merci non rosse, usa prima le stive normali e, se piene, le stive speciali (da regolamento)
+		for (int i = 0; i < nRighe; i++)
+			for (int j = 0; j < nColonne; j++) {
+				tmp = celle[i][j].getComponente();
+				if (tmp instanceof Stiva && !((Stiva) tmp).isStivaSpeciale() && ((Stiva) tmp).getStivaUtilizzabile() > 0)
+					return ((Stiva) tmp).addCarico(merce);
+			}
+		for (int i = 0; i < nRighe; i++)
+			for (int j = 0; j < nColonne; j++) {
+				tmp = celle[i][j].getComponente();
+				if (tmp instanceof Stiva && ((Stiva) tmp).isStivaSpeciale() && ((Stiva) tmp).getStivaUtilizzabile() > 0)
+					return ((Stiva) tmp).addCarico(merce);
 			}
 		return false;
 	}
 	
 	public boolean minusStiva() {
-		Componente tmp;
-		for(int i=0;i<nRighe;i++)
-			for(int j=0;j<nColonne;j++) {
-				tmp=celle[i][j].getComponente();
-				if(tmp instanceof Stiva)
-					if(!((Stiva) tmp).isStivaEmpty())
-						if(((Stiva) tmp).minusCarico())
-							return true;
-				
-						
+		// Rimuove sempre la merce più preziosa (rosso > giallo > verde > blu)
+		for (Merce m : Merce.values()) {
+			for (int i = 0; i < nRighe; i++) {
+				for (int j = 0; j < nColonne; j++) {
+					Componente tmp = celle[i][j].getComponente();
+					if (tmp instanceof Stiva && ((Stiva) tmp).minusCarico(m)) {
+						return true;
+					}
+				}
 			}
+		}
 		return false;
 	}
 	
@@ -284,7 +334,8 @@ public class Nave {
 					if(!((Stiva) tmp).isStivaEmpty()) {
 						Merce[] carico=((Stiva) tmp).getCarico();
 						for(int k=0;k<carico.length;k++)
-							cont+=carico[k].getValore();
+							if(carico[k]!=null)
+								cont+=carico[k].getValore();
 					}
 	
 			}
@@ -317,19 +368,26 @@ public class Nave {
 	}
 	
 	public Cella getCella(Posizione posizione) {
-		return celle[posizione.getRiga()][posizione.getColonna()];
+		if (posizione == null) return null;
+		int r = posizione.getRiga();
+		int c = posizione.getColonna();
+		if (r < 0 || r >= nRighe || c < 0 || c >= nColonne)
+			return null;
+		return celle[r][c];
 	}
 	
 	public boolean setCella(Posizione pos, Componente componente) {
+		if (pos == null || componente == null) return false;
 		int riga=pos.getRiga();
 		int col=pos.getColonna();
+		if (riga < 0 || riga >= nRighe || col < 0 || col >= nColonne)
+			return false;
 		if(celle[riga][col].isUtilizzabile()&&celle[riga][col].getComponente()==null) {
 			celle[riga][col].setComponente(componente);
-			
-			//celle[riga][col].setConnesso(verificaConnessioni(pos));
+			if (componente instanceof Cabina) {
+				equipaggioABordo += ((Cabina) componente).getNEquipaggio();
+			}
 			aggiornaStatoConnessioni();
-			
-				
 			return true;
 		}else
 			return false;
@@ -422,9 +480,15 @@ public class Nave {
 	}*/
 	
 	public void eliminaComponente(int riga, int col) {
+		if (riga < 0 || riga >= nRighe || col < 0 || col >= nColonne)
+			return;
 		if(celle[riga][col].isUtilizzabile()&&celle[riga][col].getComponente()!=null) {
+			Componente rimosso = celle[riga][col].getComponente();
+			if (rimosso instanceof Cabina) {
+				equipaggioABordo = Math.max(0, equipaggioABordo - ((Cabina) rimosso).getNEquipaggio());
+			}
 			celle[riga][col].setComponente(null);
-			
+			aggiornaStatoConnessioni();
 		}
 	}
 
@@ -505,17 +569,100 @@ public class Nave {
 	            }
 	        }
 	    }
-	}
-	
-	public void eliminaDisconnessi() {
-		for (int riga = 0; riga < nRighe; riga++) {
+
+	    // 4. Verifica vincoli locali: connettori adiacenti incompatibili, motori e cannoni ostruiti.
+	    for (int riga = 0; riga < nRighe; riga++) {
 	        for (int col = 0; col < nColonne; col++) {
-	            if (celle[riga][col].getComponente() != null) {
-	                if(!celle[riga][col].isConnesso())
-	                	celle[riga][col].setComponente(null);
+	            Componente comp = celle[riga][col].getComponente();
+	            if (comp == null || !celle[riga][col].isConnesso()) continue;
+	            boolean eCabinaCentrale = (riga == centroRighe && col == centroCol);
+
+	            // Controllo connettori incompatibili con i vicini (es. singolo-doppio o liscio-connettore)
+	            int[][] dirs = {{-1, 0}, {0, 1}, {0, -1}, {1, 0}};
+	            Lato[] lati = {Lato.up, Lato.dx, Lato.sx, Lato.dw};
+	            for (int d = 0; d < 4; d++) {
+	                int nr = riga + dirs[d][0];
+	                int nc = col + dirs[d][1];
+	                if (nr >= 0 && nr < nRighe && nc >= 0 && nc < nColonne) {
+	                    Componente vicino = celle[nr][nc].getComponente();
+	                    if (vicino != null) {
+	                        Connettore c1 = comp.getConnettori(lati[d]);
+	                        Connettore c2 = vicino.getConnettori(lati[d].opposto());
+	                        if (!c1.connection(c2) && !eCabinaCentrale) {
+	                            celle[riga][col].setConnesso(false);
+	                        }
+	                    }
+	                }
+	            }
+
+	            // I motori devono puntare in basso e avere la casella dietro libera
+	            if (comp instanceof Motore) {
+	                Motore m = (Motore) comp;
+	                if (m.getPosTubiScappamento() != Lato.dw ||
+	                    (riga + 1 < nRighe && celle[riga + 1][col].getComponente() != null)) {
+	                    celle[riga][col].setConnesso(false);
+	                }
+	            }
+
+	            // I cannoni devono avere la casella davanti alla bocca libera
+	            if (comp instanceof Cannone) {
+	                Cannone cn = (Cannone) comp;
+	                int fr = riga, fc = col;
+	                switch (cn.getPosCannoni()) {
+	                    case up: fr--; break;
+	                    case dw: fr++; break;
+	                    case sx: fc--; break;
+	                    case dx: fc++; break;
+	                }
+	                if (fr >= 0 && fr < nRighe && fc >= 0 && fc < nColonne && celle[fr][fc].getComponente() != null) {
+	                    celle[riga][col].setConnesso(false);
+	                }
 	            }
 	        }
 	    }
+	}
+	
+	public void eliminaDisconnessi() {
+		boolean rimosso;
+		do {
+			rimosso = false;
+			for (int riga = 0; riga < nRighe; riga++) {
+		        for (int col = 0; col < nColonne; col++) {
+		            Componente comp = celle[riga][col].getComponente();
+		            if (comp != null && !celle[riga][col].isConnesso()) {
+		                if (comp instanceof Cabina) {
+		                    equipaggioABordo = Math.max(0, equipaggioABordo - ((Cabina) comp).getNEquipaggio());
+		                }
+		                celle[riga][col].setComponente(null);
+		                rimosso = true;
+		            }
+		        }
+		    }
+			if (rimosso) {
+				aggiornaStatoConnessioni();
+			}
+		} while (rimosso);
+	}
+
+	public int contaConnettoriEsposti() {
+		int esposti = 0;
+		int[][] dirs = {{-1, 0}, {0, 1}, {0, -1}, {1, 0}};
+		Lato[] lati = {Lato.up, Lato.dx, Lato.sx, Lato.dw};
+		for (int r = 0; r < nRighe; r++) {
+			for (int c = 0; c < nColonne; c++) {
+				Componente comp = celle[r][c].getComponente();
+				if (comp == null) continue;
+				for (int d = 0; d < 4; d++) {
+					if (comp.getConnettori(lati[d]) != Connettore.assente) {
+						int nr = r + dirs[d][0];
+						int nc = c + dirs[d][1];
+						boolean vuoto = (nr < 0 || nr >= nRighe || nc < 0 || nc >= nColonne || celle[nr][nc].getComponente() == null);
+						if (vuoto) esposti++;
+					}
+				}
+			}
+		}
+		return esposti;
 	}
 
    /* //Metodo setCella AGGIORNATO

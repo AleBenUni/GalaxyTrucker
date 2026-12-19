@@ -1,5 +1,6 @@
 package carte;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -23,19 +24,26 @@ public class Pianeti extends Carta{
 
 	@Override
 	public String toString() {
-		return " Ci sono " + pianeti.size() + " pianeti. Abbiamo " + pianeti + "]";
+		return " Ci sono " + pianeti.size() + " pianeti. Abbiamo " + pianeti;
 	}
 	
 	@Override
 	void attivaCarta(Gioco flotta) {
 	    List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
+	    List<Pianeta> disponibili = new ArrayList<>(this.pianeti);
+	    List<Nave> atterrati = new ArrayList<>();
 	    Scanner scanner = new Scanner(System.in);
 
 	    for (int i = 0; i < flotta.getNGiocatori(); i++) {
+	        if (disponibili.isEmpty()) {
+	            System.out.println("Non ci sono più pianeti liberi.");
+	            break;
+	        }
 	        Nave nave = ordinate.get(i);
 	        int scelta;
 	        while (true) {
-	            System.out.print(this.toString() + "\nGiocatore " + nave.getColor()
+	            System.out.print(" Ci sono " + disponibili.size() + " pianeti disponibili: " + disponibili
+	                + "\nGiocatore " + nave.getColor()
 	                + ", vuoi atterrare su un pianeta e perdere " + this.getGiorniVolo() + " giorni? (0=No, 1=Si): ");
 	            try {
 	                scelta = Integer.parseInt(scanner.nextLine().trim());
@@ -43,8 +51,7 @@ public class Pianeti extends Carta{
 	            } catch (NumberFormatException e) { }
 	            System.out.println("Input non valido! Inserisci 0 o 1.");
 	        }
-	        if (scelta == 1 && !pianeti.isEmpty()) {
-	            nave.minusGiorniVolo(this.getGiorniVolo());
+	        if (scelta == 1) {
 	            int merceCarta = this.getMerce();
 	            if (merceCarta < 0) {
 	                int daPerdere = -merceCarta;
@@ -54,17 +61,18 @@ public class Pianeti extends Carta{
 	            }
 	            Pianeta pianetaScelto;
 	            while (true) {
-	                System.out.print("Scegli un pianeta (1–" + pianeti.size() + "): ");
+	                System.out.print("Scegli un pianeta (1-" + disponibili.size() + "): ");
 	                String line = scanner.nextLine().trim();
 	                try {
 	                    int idx = Integer.parseInt(line) - 1;
-	                    if (idx >= 0 && idx < pianeti.size()) {
-	                        pianetaScelto = pianeti.remove(idx);
+	                    if (idx >= 0 && idx < disponibili.size()) {
+	                        pianetaScelto = disponibili.remove(idx);
 	                        break;
 	                    }
 	                } catch (NumberFormatException e) { }
-	                System.out.println("Indice non valido! Inserisci un numero tra 1 e " + pianeti.size() + ".");
+	                System.out.println("Indice non valido! Inserisci un numero tra 1 e " + disponibili.size() + ".");
 	            }
+	            atterrati.add(nave);
 	            for (Map.Entry<Merce, Integer> e : pianetaScelto.getMercexPianeta().entrySet()) {
 	                Merce tipo = e.getKey();
 	                int quantita = e.getValue();
@@ -84,6 +92,11 @@ public class Pianeti extends Carta{
 	                }
 	            }
 	        }
+	    }
+
+	    // Arretra i giocatori atterrati in ordine inverso di rotta (da regolamento)
+	    for (int i = atterrati.size() - 1; i >= 0; i--) {
+	        atterrati.get(i).minusGiorniVolo(this.getGiorniVolo());
 	    }
 	}
 

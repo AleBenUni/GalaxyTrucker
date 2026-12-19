@@ -1,50 +1,31 @@
 package carte;
 
-import java.util.Comparator;
+import java.util.List;
 import galaxyTrucker.Gioco;
 import galaxyTrucker.Nave;
-import galaxyTrucker.Posizione;
-import componenti.Componente;
-import componenti.Lato;
-//Ricordati di importare tutte le librerie
 
-public class PolvereStellare extends Carta{
+public class PolvereStellare extends Carta {
 
 	public PolvereStellare(Integer id, String nome, Livello livello, int ggVolo, int merce,
 			int equipaggio, int credito) {
 		super(id, NomeSpeciale.POLVERE_STELLARE, nome, livello, ggVolo, merce, equipaggio, credito);
 	}
 	
-	public void appliaEffetto(Gioco gioco) {
-		List<Posizione> posizioni = gioco.getPosizioniGiocatori(); 
-		
-		posizioni.sort(Comparator.comparingInt(posizione::getCasella).reversed());
-		
-		for (Posizione p : posizioni) {
-			Nave nave = p.giocatore().getNave();
-			int connettoriEsposti = contaConnettoriEsposi(nave);
-			System.out.println(p.getGiocatore().getNome + " ha " + connettoriEsposti + " conettori esposti.");
-			gioco.arretraGiocatore(p, connettoriEsposti);
+	@Override
+	void attivaCarta(Gioco flotta) {
+		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
+		// In ordine inverso di rotta, ogni giocatore perde 1 giorno di volo per connettore esposto
+		for (int i = ordinate.size() - 1; i >= 0; i--) {
+			Nave nave = ordinate.get(i);
+			int connettoriEsposti = nave.contaConnettoriEsposti();
+			System.out.println("Giocatore " + nave.getColor() + " ha " + connettoriEsposti + " connettori esposti e perde " + connettoriEsposti + " giorni di volo.");
+			nave.minusGiorniVolo(connettoriEsposti);
 		}
- 	}
-	
-	private int contaConnettoriEsposti(Nave nave) {
-		int count = 0;
-		for (Componente c : nave.getComponenti()) {
-			for (Lato lato : Lato.values()) {
-				if (c.getConnettore(lato) != null && !c.getConnettore(lato).èconnesso()) { // Solitamente e' meglio evitare la è accentata
-					count++;
-				}
-			}
-		}
-		return count;
 	}
 	
 	@Override
 	public String toString() {
 		return super.toString();	
 	}
-
-	//Addisurati con dei test che il seguente file sia compilabile e runnabile
 	
 }

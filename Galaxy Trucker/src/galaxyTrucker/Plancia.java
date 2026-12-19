@@ -82,7 +82,7 @@ public class Plancia {
 	}
 	
 	public Mazzo getMazzo(int nMazzo) {
-		if(nMazzo>0&&nMazzo<=4)
+		if(nMazzo>=0&&nMazzo<4)
 			return mazzo[nMazzo];
 		return null;
 	}

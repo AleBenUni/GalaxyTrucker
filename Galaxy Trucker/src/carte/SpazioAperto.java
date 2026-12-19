@@ -25,8 +25,9 @@ public class SpazioAperto extends Carta{
 	    
 	   for (int i = 0; i < flotta.getNGiocatori(); i++) {
 		   Nave nave = ordinate.get(i);
-		   nave.setGiorniVolo(nave.getGiorniVolo() + nave.getPotenzaMotrice());
-		   System.out.println("Giocatore: " + nave.getColor() + " ti sei spostato di " + (nave.getGiorniVolo() + nave.getPotenzaMotrice()) + " giorni in avanti.\n");
+		   int potenza = nave.getPotenzaMotrice();
+		   nave.addGiorniVolo(potenza);
+		   System.out.println("Giocatore: " + nave.getColor() + " ti sei spostato di " + potenza + " giorni in avanti.\n");
 	   }
 	}
 	

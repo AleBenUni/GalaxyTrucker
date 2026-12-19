@@ -29,11 +29,15 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Scanner;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Interfaccia extends Application {
     // Dimensioni Finestra e UI
@@ -69,10 +73,34 @@ public class Interfaccia extends Application {
     
     private static Gioco giocoDaUsare;
     private static CountDownLatch latchFineCostruzione;
+    private static final AtomicBoolean chiusuraAnnullata = new AtomicBoolean(false);
+    private final Map<String, Image> imageCache = new HashMap<>();
 
     public static void setParametriDiAvvio(Gioco gioco, CountDownLatch latch) {
         giocoDaUsare=gioco;
         latchFineCostruzione=latch;
+        chiusuraAnnullata.set(false);
+    }
+
+    private Image caricaImmagine(String imagePath) throws IOException {
+        if (imagePath == null || imagePath.isBlank()) {
+            throw new IOException("Percorso immagine nullo o vuoto");
+        }
+        Image cached = imageCache.get(imagePath);
+        if (cached != null) {
+            return cached;
+        }
+        try (InputStream stream = getClass().getResourceAsStream(imagePath)) {
+            if (stream == null) {
+                throw new IOException("Risorsa non trovata: " + imagePath);
+            }
+            Image img = new Image(stream, 128, 128, true, true);
+            if (img.isError()) {
+                throw new IOException("Errore caricamento risorsa: " + imagePath);
+            }
+            imageCache.put(imagePath, img);
+            return img;
+        }
     }
 
     @Override
@@ -140,10 +168,14 @@ public class Interfaccia extends Application {
         });
         
         termina.setOnAction(event -> {
+        	nave.aggiornaStatoConnessioni();
+        	nave.eliminaDisconnessi();
         	naveTerminata[giocatoreCorrente]=true;
-        	nave.setGiorniVolo(plancia.getStartPos(startPos));
+        	if (startPos < plancia.getStartPos().length) {
+        		nave.setGiorniVolo(plancia.getStartPos(startPos));
+        		startPos++;
+        	}
         	creaPanePlanciaGrafica((lFinestra/5)*2 - 30, altezzaPreferitaPlanciaPane);
-        	startPos++;
         	nextPlayer(giocatori);
         });
         contenitorePulsanti.getChildren().addAll(passaTurno,termina);
@@ -157,9 +189,10 @@ public class Interfaccia extends Application {
         // --- SCENA E STAGE ---
         Scene scena = new Scene(finestraLayoutPrincipale, lFinestra, aFinestra, false, SceneAntialiasing.BALANCED);
         primaryStage.setScene(scena);
-        primaryStage.setMinWidth(lFinestra * 0.85);
+        primaryStage.setMinWidth(1220);
         primaryStage.setMinHeight(aFinestra * 0.85);
         primaryStage.setOnCloseRequest(event -> { // Se l'utente chiude la finestra con la X
+            chiusuraAnnullata.set(true);
             terminaFaseCostruzioneUI(); // Termina la fase e sblocca il thread console
        });
         primaryStage.show();
@@ -183,8 +216,14 @@ public class Interfaccia extends Application {
     
     
 	private void nextPlayer(int nGiocatori) {
-		while(!mano.isEmpty())
-    		gioco.getMucchio().add(mano.pesca());
+		componenteLogico = null;
+		indiceCorrente = null;
+		if (mano != null && !mano.isEmpty()) {
+			while (!mano.isEmpty()) {
+				gioco.getMucchio().addSenzaShuffle(mano.pesca());
+			}
+			gioco.getMucchio().shuffle(gioco.getMucchio().getMucchio());
+		}
     	
     	int i=0;
     	while(i<nGiocatori) {
@@ -219,22 +258,20 @@ public class Interfaccia extends Application {
         	if(mucchio.dimensione()-nComponentiDisponibili<0)
         		nComponentiDisponibili=mucchio.dimensione();
         }else
-        	return null;
+        	return mano;
         for(int i=0;i<nComponentiDisponibili;i++)
-        	mano.add(mucchio.pesca());
+        	mano.addSenzaShuffle(mucchio.pesca());
         return mano;
     }
     
     // --- COMPONENTI PESCATI ---
-    private void popolaAreaComponentiHBox(HBox areaComponentiHBox, int gCoponentiDisponibili, Gioco gioco) {
+    private void popolaAreaComponentiHBox(HBox areaComponentiHBox, int gComponentiDisponibili, Gioco gioco) {
     	areaComponentiHBox.getChildren().clear();
+    	if (mano == null || mano.isEmpty()) {
+    		return;
+    	}
     	
     	int nComponentiDisponibili=mano.dimensione();
-        
-        HBox areaScarti=new HBox(15);
-        areaScarti.setPadding(new Insets(10));
-        areaScarti.setAlignment(Pos.CENTER);
-        //Rectangle[] arrayScarti = new Rectangle[2];
         
         
         Button[] arrayPulsantiRuota = new Button[nComponentiDisponibili];
@@ -269,9 +306,7 @@ public class Interfaccia extends Application {
             
             try {
                 String imagePath=mano.getComponenteAt(i).getImagePath();
-                Image img = new Image(getClass().getResourceAsStream(imagePath));
-                if(img.isError())
-                	throw new IOException("Risorsa non trovata: " + imagePath);
+                Image img = caricaImmagine(imagePath);
                 arrayComponentiPlaceholder[i].setFill(new ImagePattern(img));
                 arrayComponentiPlaceholder[i].setRotate(mano.getComponenteAt(i).getRotations());
 
@@ -329,9 +364,7 @@ public class Interfaccia extends Application {
                             if(cellaLogica.isConnesso()) {
                             	try {
 	                                String imagePath=cellaLogica.getComponente().getImagePath();
-	                                Image img = new Image(getClass().getResourceAsStream(imagePath));
-	                                if(img.isError())
-	                                	throw new IOException("Risorsa non trovata: " + imagePath);
+	                                Image img = caricaImmagine(imagePath);
 	                                cellaGrafica.setFill(new ImagePattern(img));
 	                            } catch (Exception e) {
 	                                System.err.println("Errore caricamento immagine: " + e.getMessage());
@@ -342,9 +375,7 @@ public class Interfaccia extends Application {
                             }else {
                             	try {
                                     String imagePath=cellaLogica.getComponente().getImagePath();
-                                    Image img = new Image(getClass().getResourceAsStream(imagePath));
-                                    if(img.isError())
-                                    	throw new IOException("Risorsa non trovata: " + imagePath);
+                                    Image img = caricaImmagine(imagePath);
                                     cellaGrafica.setFill(new ImagePattern(img));
                                 } catch (Exception e) {
                                     System.err.println("Errore caricamento immagine: " + e.getMessage());
@@ -422,22 +453,15 @@ public class Interfaccia extends Application {
                 final int r = i;
                 final int c = j;
                 cellaGrafica.setOnMouseClicked(event -> {
-                	if(componenteLogico!=null) {
+                	if(componenteLogico!=null && indiceCorrente!=null) {
                 		if(nave.setCella(new Posizione(r,c), componenteLogico)) {
-                		//nave.setCella(new Posizione(r,c), componenteLogico);
                 			mano.removeComponenteAt(indiceCorrente);
-                			popolaAreaComponentiHBox(this.areaComponentiHBox, gComponentiDisponibili, gioco);
-                			popolaGrigliaNave(grigliaNave, nave, gCelleNave);
-                			//nave.visualizzaNave();
-                			//nave.visualizzaUtilizzabileNave();
                 			componenteLogico=null;
                 			indiceCorrente=null;
+                			popolaAreaComponentiHBox(this.areaComponentiHBox, gComponentiDisponibili, gioco);
+                			popolaGrigliaNave(grigliaNave, nave, gCelleNave);
                 		}
-                		
-                		
                 	}
-                		
-                    //System.out.println("Click su cella nave (" + r + "," + c + ")");
                 });
                 grigliaNave.add(cellaGrafica, j, i);
             }
@@ -568,10 +592,14 @@ public class Interfaccia extends Application {
             Circle cerchioGiornoShape = new Circle(rCerchioGiorno);
             cerchioGiornoShape.setSmooth(true);
             cerchioGiornoShape.setFill(Color.LIGHTGRAY.deriveColor(0, 1.1, 0.9, 0.95));
+            boolean sfondoChiaro = true;
             for(int k=0;k<gioco.getNGiocatori();k++) {
-            	if(tutteLeNavi[k].getGiorniVolo()==i)
-            		cerchioGiornoShape.setFill(Color.valueOf(tutteLeNavi[k].getColor()));
-            		
+            	int gv = tutteLeNavi[k].getGiorniVolo();
+            	if(gv >= 0 && (gv % numGiorni) == i) {
+            		String col = tutteLeNavi[k].getColor();
+            		cerchioGiornoShape.setFill(Color.valueOf(col));
+            		sfondoChiaro = "yellow".equalsIgnoreCase(col);
+            	}
             }
             
             cerchioGiornoShape.setStroke(Color.DARKRED.darker());
@@ -579,7 +607,7 @@ public class Interfaccia extends Application {
 
             Text numeroGiornoText = new Text(String.valueOf(i+1));
             numeroGiornoText.setFont(Font.font("Arial", FontWeight.BOLD, rCerchioGiorno * 0.80));
-            numeroGiornoText.setFill(Color.WHITE);
+            numeroGiornoText.setFill(sfondoChiaro ? Color.BLACK : Color.WHITE);
 
             StackPane cerchioConTesto = new StackPane(cerchioGiornoShape, numeroGiornoText);
             cerchioConTesto.setLayoutX(p.getX() - rCerchioGiorno);
@@ -642,21 +670,28 @@ public class Interfaccia extends Application {
     public static void main(String[] args) {
     	
     	Scanner scanner=new Scanner(System.in);
-    	int nGiocatori;
+    	int nGiocatori = 0;
     	Livello livello;
     	
     	System.out.println("--- BENVENUTO IN GALAXY TRUCKER (SETUP CONSOLE) ---\n");
 		do {
-			//scanner.nextLine();
 			System.out.println("Inserire numero giocatori (2-4)");
-			nGiocatori = scanner.nextInt();
-		}while(nGiocatori<=1||nGiocatori>4);
+			String input = scanner.nextLine().trim();
+			try {
+				nGiocatori = Integer.parseInt(input);
+			} catch (NumberFormatException e) {
+				System.out.println("Input non valido! Inserisci un numero tra 2 e 4.");
+				nGiocatori = 0;
+			}
+		} while(nGiocatori < 2 || nGiocatori > 4);
 		
 		do {
-			scanner.nextLine();
 			System.out.println("Inserire Livello (1, 2 o 3)");
-			livello=Livello.toLivello(scanner.nextLine());
-		}while(livello==null);
+			livello = Livello.toLivello(scanner.nextLine().trim());
+			if (livello == null) {
+				System.out.println("Livello non valido! Inserisci 1, 2 o 3 (oppure I, II, III).");
+			}
+		} while(livello == null);
         
         // 2. CREA L'OGGETTO GIOCO
         Gioco gioco = new Gioco(nGiocatori, livello);
@@ -672,17 +707,26 @@ public class Interfaccia extends Application {
             try {
                 System.out.println("THREAD GIOCO: In attesa che la fase di costruzione grafica termini...");
                 latch.await(); // Questo thread si blocca qui finché l'UI non ha finito
+
+                if (chiusuraAnnullata.get()) {
+                    System.out.println("\nTHREAD GIOCO: Costruzione annullata dall'utente.");
+                    return;
+                }
                 
                 System.out.println("\nTHREAD GIOCO: Ricevuto segnale dall'UI. Avvio FASE DI VOLO su console.");
                 
-                // Chiama il metodo di Gioco per la fase di volo (che userà lo stesso scanner)
-                //TODO eseguiFaseVoloConsole;
                 Mazzo mazzo = gioco.getPlancia().getMazzoCompleto();
                 
-                for (int i=0; i<= mazzo.dimensioneMazzo(); i++)
-    	        mazzo.pescaAttivaEffetto(gioco);
+                while (mazzo.dimensioneMazzo() > 0) {
+                    mazzo.pescaAttivaEffetto(gioco);
+                }
+                // Carta di chiusura partita (OratriceMecaniquedAnalyseCardinale)
+                mazzo.pescaAttivaEffetto(gioco);
                 
-                gioco.getNave(1).visualizzaNave();
+                for (int i = 0; i < gioco.getNGiocatori(); i++) {
+                    System.out.println("\nNave finale giocatore " + gioco.getNave(i).getColor() + ":");
+                    gioco.getNave(i).visualizzaNave();
+                }
 
             } catch (InterruptedException e) {
                 System.err.println("Thread di gioco interrotto.");

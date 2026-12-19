@@ -15,6 +15,11 @@ public class Motore extends Componente{
 		return nTubiScappamento;
 	}
 	
+	public Lato getPosTubiScappamento() {
+		return posTubiScappamento;
+	}
+	
+	@Override
 	public boolean ruotaComponenteOrario(int gradi) {
 		if(super.ruotaComponenteOrario(gradi)) {
 			int nRotazioni=gradiToRotazioni(gradi);

@@ -17,21 +17,24 @@ public class CaricaCSV {
 	public static Map<Integer, Carta> loadMap(String path) throws IOException { // ?
 	    Map<Integer, Carta> mazzo = new HashMap<>();
 	    
-	    try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+	    InputStream is = CaricaCSV.class.getResourceAsStream("/carte/carte.csv");
+	    Reader reader = (is != null) ? new InputStreamReader(is) : new FileReader(path);
+	    try (BufferedReader br = new BufferedReader(reader)) {
 	        br.readLine();
 	        br.readLine();
 	        String riga="-1";
 	        while ((riga = br.readLine()) != null) {
+	            if (riga.trim().isEmpty()) continue;
 	            String[] p = riga.split(",", 9);
 	            
-	            int id = Integer.parseInt(p[0]);
-	            String nome = p[1];
-	            Livello livello = Livello.valueOf(p[2]); //valueOf converte stringhe in enum 
-	            int ggVolo = Integer.parseInt(p[3]);
-	            int merce = Integer.parseInt(p[4]);
-	            int equipaggio = Integer.parseInt(p[5]);
-	            int credito = Integer.parseInt(p[6]);
-	            NomeSpeciale effetto = NomeSpeciale.valueOf(p[7]);
+	            int id = Integer.parseInt(p[0].trim());
+	            String nome = p[1].trim();
+	            Livello livello = Livello.valueOf(p[2].trim()); //valueOf converte stringhe in enum 
+	            int ggVolo = Integer.parseInt(p[3].trim());
+	            int merce = Integer.parseInt(p[4].trim());
+	            int equipaggio = Integer.parseInt(p[5].trim());
+	            int credito = Integer.parseInt(p[6].trim());
+	            NomeSpeciale effetto = NomeSpeciale.valueOf(p[7].trim());
 	            
 	            Carta carta;
 	            switch(effetto) {
@@ -68,7 +71,7 @@ public class CaricaCSV {
 	            		mappa.put(tipo, qta);
 	            	}
 	            	merceAbordo.add(new Pianeta(mappa));
-	            	carta = new StazioneAbbandonata(id, nome, livello, credito, credito, credito, credito, merceAbordo);
+	            	carta = new StazioneAbbandonata(id, nome, livello, ggVolo, merce, equipaggio, credito, merceAbordo);
 	            	break;
 	            case SCHIAVISTI:
 	            	carta = new Schiavista(id, nome, livello, ggVolo, merce, equipaggio, credito);
@@ -97,7 +100,7 @@ public class CaricaCSV {
 	            		Lato lato = Lato.valueOf(kv[1]);
 	            		meteora.add(new Meteorite(dimensione, lato));
 	            	}
-	            	carta = new PioggiaMeteoriti(id, nome, livello, credito, credito, credito, credito, meteora);
+	            	carta = new PioggiaMeteoriti(id, nome, livello, ggVolo, merce, equipaggio, credito, meteora);
 	            	break;
                default:
                      carta = new Carta(id, effetto, nome , livello, ggVolo, merce, equipaggio, credito);

@@ -16,6 +16,14 @@ public class Cabina extends Componente{
 		this.tipoEquipaggio=tipoEquipaggio;
 	}
 	
+	public Equipaggio getTipoEquipaggio() {
+		return tipoEquipaggio;
+	}
+	
+	public int getPostiEquipaggio() {
+		return postiEquipaggio;
+	}
+	
 	public int getNEquipaggio() {
 		return nEquipaggio;
 	}

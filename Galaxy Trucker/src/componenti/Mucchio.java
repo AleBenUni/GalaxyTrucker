@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Map;
 
 public class Mucchio {
@@ -21,10 +22,20 @@ public class Mucchio {
 	public void riempiMucchio() {
 		ObjectMapper objectMapper = new ObjectMapper();
         try {
-            List<Map<String, Object>> jsonDataList = objectMapper.readValue(
-                    new File("src/componenti/Componenti.json"),
-                    new TypeReference<List<Map<String, Object>>>() {}
-            );
+            List<Map<String, Object>> jsonDataList;
+            try (InputStream is = Mucchio.class.getResourceAsStream("/componenti/Componenti.json")) {
+                if (is != null) {
+                    jsonDataList = objectMapper.readValue(
+                            is,
+                            new TypeReference<List<Map<String, Object>>>() {}
+                    );
+                } else {
+                    jsonDataList = objectMapper.readValue(
+                            new File("src/componenti/Componenti.json"),
+                            new TypeReference<List<Map<String, Object>>>() {}
+                    );
+                }
+            }
             String conUpStr;
             String conDxStr;
             String conSxStr;
@@ -124,8 +135,16 @@ public class Mucchio {
     }
     
     public void add(Componente componente) {
-    	mucchio.add(componente);
-    	shuffle(mucchio);
+    	if (componente != null) {
+    		mucchio.add(componente);
+    		shuffle(mucchio);
+    	}
+    }
+    
+    public void addSenzaShuffle(Componente componente) {
+    	if (componente != null) {
+    		mucchio.add(componente);
+    	}
     }
     
     public void removeComponenteAt(int indice) {
@@ -135,7 +154,7 @@ public class Mucchio {
     
     public Componente pesca() {
     	if(!mucchio.isEmpty()) {
-    		return ((LinkedList<Componente>)this.mucchio).removeFirst();
+    		return this.mucchio.remove(0);
     	}
     	return null;
     }

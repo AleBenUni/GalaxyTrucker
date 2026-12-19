@@ -267,7 +267,7 @@
       "ConnettoreDx":"assente",
       "ConnettoreSx":"assente",
       "ConnettoreDw":"multiplo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/121.jpg"
    },
    {
@@ -276,7 +276,7 @@
       "ConnettoreDx":"doppio",
       "ConnettoreSx":"doppio",
       "ConnettoreDw":"multiplo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/124.jpg"
    },
    {
@@ -285,7 +285,7 @@
       "ConnettoreDx":"doppio",
       "ConnettoreSx":"singolo",
       "ConnettoreDw":"multiplo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/125.jpg"
    },
    {
@@ -294,7 +294,7 @@
       "ConnettoreDx":"doppio",
       "ConnettoreSx":"doppio",
       "ConnettoreDw":"singolo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/126.jpg"
    },
    {
@@ -303,7 +303,7 @@
       "ConnettoreDx":"assente",
       "ConnettoreSx":"doppio",
       "ConnettoreDw":"singolo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/127.jpg"
    },
    {
@@ -312,7 +312,7 @@
       "ConnettoreDx":"assente",
       "ConnettoreSx":"doppio",
       "ConnettoreDw":"multiplo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/132.jpg"
    },
    {
@@ -321,7 +321,7 @@
       "ConnettoreDx":"multiplo",
       "ConnettoreSx":"assente",
       "ConnettoreDw":"singolo",
-      "Capacita":1,
+      "Capacita":2,
       "imagePath":"/images/Cabina/137.jpg"
    },
    {

@@ -25,8 +25,15 @@ public class NaveAbbandonata extends Carta {
 	    List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
 	    Scanner scanner = new Scanner(System.in);
 	    
+	    int costoEquipaggio = Math.abs(this.getEquipaggio());
 	    for (int i = 0; i < flotta.getNGiocatori(); i++) {
-	    	System.out.println("Giocatore "+ordinate.get(i).getColor()  +" vuoi, in cambio di " + this.getEquipaggio() + " pedine equipaggio e " + this.getGiorniVolo() + " giorni di viaggio in meno, guadagnare " + this.getCredito() + " crediti?");
+	        Nave nave = ordinate.get(i);
+	        if (nave.getEquipaggioABordo() < costoEquipaggio) {
+	            System.out.println("Giocatore " + nave.getColor() + " non ha abbastanza equipaggio ("
+	                + nave.getEquipaggioABordo() + "/" + costoEquipaggio + ") per la Nave Abbandonata.");
+	            continue;
+	        }
+	    	System.out.println("Giocatore " + nave.getColor() + " vuoi, in cambio di " + costoEquipaggio + " pedine equipaggio e " + this.getGiorniVolo() + " giorni di viaggio in meno, guadagnare " + this.getCredito() + " crediti?");
 	        
 	        boolean controllo = false;
 	        do {
@@ -36,7 +43,7 @@ public class NaveAbbandonata extends Carta {
 	                scanner.nextLine();
 	                
 	                if (scelta == 1) {
-	                    applicaEffetti(ordinate.get(i));
+	                    applicaEffetti(nave);
 	                    i = flotta.getNGiocatori();
 	                    controllo = true;
 	                } else if (scelta == 0) {

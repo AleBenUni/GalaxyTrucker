@@ -25,9 +25,11 @@ public class Pedine {
 	}
 
 	public void aggiungiUmani(int n) {
-		if (n > 0) 
+		if (n > 0) {
 			this.umani += n;
-		 throw new IllegalArgumentException("Non puoi aggiungere un numero negativo di umani: " + n); //così e come lo desidera il professore, ma qualcosa non torna, in questo modo constringo al giocatore di rifare la partita, non è una bella cosa da fare. Chiedere cosa intenda per "Permettete le azioni illegali ma segnalatelo con un eccezione"? 
+		} else {
+			throw new IllegalArgumentException("Non puoi aggiungere un numero negativo o nullo di umani: " + n); //così e come lo desidera il professore, ma qualcosa non torna, in questo modo constringo al giocatore di rifare la partita, non è una bella cosa da fare. Chiedere cosa intenda per "Permettete le azioni illegali ma segnalatelo con un eccezione"? 
+		}
 	}
 
 	public void aggiungiAlieni(int n) {
@@ -36,14 +38,17 @@ public class Pedine {
 	}
 
 	public void rimuoviUmani(int n) {
-		this.umani = this.umani - n;
+		if (n > 0)
+			this.umani = Math.max(0, this.umani - n);
 	}
 
 	public void rimuoviAlieni(int n) {
-		this.alieni = this.alieni - n;
+		if (n > 0)
+			this.alieni = Math.max(0, this.alieni - n);
 	}
 
 	public void rimuoviPedine(int n) {
+		if (n <= 0) return;
 		int toRemove = n;
 		  if (umani >= toRemove) {
 		        umani -= toRemove;
@@ -60,6 +65,7 @@ public class Pedine {
 		            alieni = 0;
 		        }
 		    }
+	}
 
 	@Override
 	public String toString() {
