@@ -5,62 +5,61 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;  //questa mi permette di rimuovere Map da Map.Entry nei cicli che interessano le Mappe 
+import java.util.Map.Entry;
 import java.util.Random;
-import java.util.Scanner;
 
-import carte.CaricaCSV;
 import galaxyTrucker.Gioco;
-import galaxyTrucker.Nave;
 
 public class Mazzo {
-	String CSV = "src/carte/carte.csv";
-	Map<Integer, Carta> mazzo;
-	private Random r = new Random();
+	private static final String CSV = "src/carte/carte.csv";
+	private static final Random R = new Random();
+	private Map<Integer, Carta> mazzo;
 	
-	private void caricaMazzo(String CSV) {
+	private void caricaMazzo(String csvPath) {
 		try {
-            mazzo = CaricaCSV.loadMap(CSV);
+            mazzo = CaricaCSV.loadMap(csvPath);
             if (mazzo == null) {
-            	System.err.printf("Verra generato un mazzo vuoto\n");
-            	Empty();
+            	System.err.printf("Verrà generato un mazzo vuoto\n");
+            	empty();
             }
         } catch (IOException e) {
-        	 e.printStackTrace();
-        	 Empty();
+        	 System.err.println("Errore caricamento mazzo: " + e.getMessage());
+        	 empty();
         	 System.err.printf("Il mazzo di 0 carte è pronto\n");
         }
 	}
 	 
 	public Mazzo(boolean vuoto) {
-		if(vuoto==true)
-			Empty();
+		if(vuoto)
+			empty();
 		else
 	        caricaMazzo(CSV);
-	    }
-	
-	private void Empty() {
-		mazzo = new HashMap<>();
-	//	System.out.printf("Il mazzo di 0 carte è pronto\n");
 	}
 	
-	private int Casuale () {
-		Integer[] listaIDMazzo = mazzo.keySet().toArray(new Integer[0]); 
-		Integer idCasuale ;
-		try {
-			idCasuale = listaIDMazzo[r.nextInt(listaIDMazzo.length)];
-		} catch (IllegalArgumentException e) {
+	private void empty() {
+		mazzo = new HashMap<>();
+	}
+	
+	private int casuale() {
+		if (mazzo.isEmpty()) {
 			throw new DoveSonoFiniteLeMieCarte();
 		}
-		return idCasuale;
+		int targetIdx = R.nextInt(mazzo.size());
+		int i = 0;
+		for (Integer id : mazzo.keySet()) {
+			if (i++ == targetIdx) {
+				return id;
+			}
+		}
+		throw new DoveSonoFiniteLeMieCarte();
     }
 	
 	public Carta pescadalMazzo() {
 		Carta carta;
 		try {
-			 carta= mazzo.remove(Casuale ());
+			 carta = mazzo.remove(casuale());
 		} catch (DoveSonoFiniteLeMieCarte e) {
-			carta = e.getCartaDemergenza();
+			carta = e.getCartaEmergenza();
 		}
 		return carta;
 	}
@@ -89,7 +88,7 @@ public class Mazzo {
 		if (candidati.isEmpty()) {
 			return null;
 		}
-		Integer idCasuale = candidati.get(r.nextInt(candidati.size()));
+		Integer idCasuale = candidati.get(R.nextInt(candidati.size()));
 		return mazzo.remove(idCasuale);
 	}
 	
@@ -97,7 +96,6 @@ public class Mazzo {
 		Carta inMovimento  = dacuiTrasferire.pescaPerLivello(carta);
 		if (inMovimento != null) {
 			this.mazzo.put(inMovimento.getId(), inMovimento);
-		//	System.out.println(" Trasferimento avvenuto con successo");
 		} else {
 			System.err.println(" Sono terminate le carte del Livello "+carta+". Trasferimento annullato");
 		}
@@ -105,14 +103,12 @@ public class Mazzo {
 	
 	public void unisciMazzi(Mazzo dacuiTrasferire) {
 		 mazzo.putAll(dacuiTrasferire.mazzo);
-		 dacuiTrasferire.mazzo.clear(); //Ecco cosa sbagliavo, per i mazzi trasferiti come parametro va inserita .mazzo
+		 dacuiTrasferire.mazzo.clear();
 	}
 	
 	public void svuotaMazzo() {
 		mazzo.clear();
 	}
-	
-	
 	
 	public void pescaAttivaEffetto(Gioco flotta) {
 		Carta pescata = pescadalMazzo();

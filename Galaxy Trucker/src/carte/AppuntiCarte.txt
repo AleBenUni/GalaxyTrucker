@@ -76,14 +76,14 @@
 	 		Il numero di giocatori coinvolti da un effetto sono gestite da questo file (idea temporanea)
 	 
 	 Pianeti: Ha una lista di pianeti, se ne fa vedere uno e si chiede ai giocatori (a turno) chi è interessato, poi si chiede per il prossimo pianeta.
-	 -_- Non si puo fare in quanto il lider sceglie per primo
+	 -_- Non si può fare in quanto il leader sceglie per primo
 	 
 	 Schiavisti: Per riutilizzo delle parole chiavi in carte.csv
 	 			 popolo merce (dato non usato) come cannoni richiesti alla vittoria. 
 	 			 Nel file schiavista.java aggiungo l'attributo cannonate richieste che prende il valore da merce e lo setta a
 	 			 0.
 	 			 
-	 Logica:	Nella logioca di gioco controlla se il giocatore ha possibilità di rispondere agli effetti in base alla nave.
+	 Logica:	Nella logica di gioco controlla se il giocatore ha possibilità di rispondere agli effetti in base alla nave.
 	 			 Non ha metodi. 
 	 			 
 	 Meteoriti: Ed eccoci al tasto dolente.

@@ -8,7 +8,7 @@ public class Motore extends Componente{
 	public Motore(int nTubiScappamento, Connettore up, Connettore dx, Connettore sx, Connettore dw, String imagePath) {
 		super(up,dx,sx,dw,imagePath);
 		this.nTubiScappamento=nTubiScappamento;
-		posTubiScappamento=Lato.dw;
+		posTubiScappamento=Lato.DW;
 	}
 	
 	public int getNTubiScappamento() {

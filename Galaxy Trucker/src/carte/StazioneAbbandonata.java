@@ -24,9 +24,9 @@ public class StazioneAbbandonata extends Carta{
 	}
 
 	@Override
-	void attivaCarta(Gioco flotta) {
+	public void attivaCarta(Gioco flotta) {
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
-		Scanner scanner = new Scanner(System.in);
+		Scanner scanner = flotta.getScanner();
 		int equipaggioRichiesto = Math.abs(this.getEquipaggio());
 
 		for (int i = 0; i < flotta.getNGiocatori(); i++) {
@@ -36,15 +36,18 @@ public class StazioneAbbandonata extends Carta{
 						+ nave.getEquipaggioABordo() + "/" + equipaggioRichiesto + ") per la Stazione Abbandonata.");
 				continue;
 			}
-			int scelta;
-			while (true) {
+			int scelta = -1;
+			while (scelta != 0 && scelta != 1) {
 				System.out.print("Giocatore " + nave.getColor() + ", vuoi attraccare alla Stazione Abbandonata ("
 						+ casse + ") perdendo " + this.getGiorniVolo() + " giorni? (0=No, 1=Si): ");
 				try {
 					scelta = Integer.parseInt(scanner.nextLine().trim());
-					if (scelta == 0 || scelta == 1) break;
-				} catch (NumberFormatException e) { }
-				System.out.println("Input non valido! Inserisci 0 o 1.");
+					if (scelta != 0 && scelta != 1) {
+						System.out.println("Input non valido! Inserisci 0 o 1.");
+					}
+				} catch (NumberFormatException e) {
+					System.out.println("Input non valido! Inserisci 0 o 1.");
+				}
 			}
 			if (scelta == 1) {
 				if (casse != null) {

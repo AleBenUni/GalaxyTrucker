@@ -20,13 +20,13 @@ public class Componente {
 	
 	public Connettore getConnettori(Lato pos) {
 		switch(pos){
-		case up:
+		case UP:
 			return up;
-		case dx:
+		case DX:
 			return dx;
-		case sx:
+		case SX:
 			return sx;
-		case dw:
+		case DW:
 			return dw;
 			
 		}

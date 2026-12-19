@@ -2,7 +2,7 @@ package pezzettini;
 
 public class Pedine {
 
-	//questa classe necessita di modifche, scritta solo per definire il package carte
+	//questa classe necessita di modifiche, scritta solo per definire il package carte
 
 	private int umani;
 	private int alieni;
@@ -28,7 +28,7 @@ public class Pedine {
 		if (n > 0) {
 			this.umani += n;
 		} else {
-			throw new IllegalArgumentException("Non puoi aggiungere un numero negativo o nullo di umani: " + n); //così e come lo desidera il professore, ma qualcosa non torna, in questo modo constringo al giocatore di rifare la partita, non è una bella cosa da fare. Chiedere cosa intenda per "Permettete le azioni illegali ma segnalatelo con un eccezione"? 
+			throw new IllegalArgumentException("Non puoi aggiungere un numero negativo o nullo di umani: " + n); //così è come lo desidera il professore, ma qualcosa non torna, in questo modo costringo il giocatore a rifare la partita, non è una bella cosa da fare. Chiedere cosa intenda per "Permettete le azioni illegali ma segnalatelo con un'eccezione"? 
 		}
 	}
 

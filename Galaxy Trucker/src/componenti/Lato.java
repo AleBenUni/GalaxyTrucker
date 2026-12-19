@@ -1,18 +1,18 @@
 package componenti;
 
 public enum Lato {
-	up, dx, sx, dw;
+	UP, DX, SX, DW;
 	
 	public Lato ruotaLatoOrario() {
         switch (this) {
-            case up:
-                return Lato.dx;
-            case dx:
-                return Lato.dw;
-            case dw:
-                return Lato.sx;
-            case sx:
-                return Lato.up;
+            case UP:
+                return Lato.DX;
+            case DX:
+                return Lato.DW;
+            case DW:
+                return Lato.SX;
+            case SX:
+                return Lato.UP;
             default:
                 throw new IllegalStateException("Lato non valido");
         }
@@ -20,13 +20,13 @@ public enum Lato {
 	
 	public String stampaLato() {
 		switch (this) {
-        case up:
+        case UP:
             return "sopra";
-        case dx:
+        case DX:
         	return "destra";
-        case dw:
+        case DW:
         	return "sotto";
-        case sx:
+        case SX:
         	return "sinistra";
         default:
             throw new IllegalStateException("Lato non valido");
@@ -35,10 +35,10 @@ public enum Lato {
 	
 	public Lato opposto() {
         switch (this) {
-            case up:  return dw;
-            case dw:  return up;
-            case sx:  return dx;
-            case dx:  return sx;
+            case UP:  return DW;
+            case DW:  return UP;
+            case SX:  return DX;
+            case DX:  return SX;
             default:  throw new IllegalStateException("Lato sconosciuto: " + this);
         }
     }

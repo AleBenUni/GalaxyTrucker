@@ -2,12 +2,12 @@ Tutti i metodi presenti in questo file coinvolgono il mazzo di carte, possono es
 import carte.Mazzo;
 import carte.Carta;
 
-[Nota: Mazzo mazzo = new Mazzo(); è d'obbligo. Le 150 carte vengono preparate, e da esse inizierai a prepare il gioco.
+[Nota: Mazzo mazzo = new Mazzo(); è d'obbligo. Le 150 carte vengono preparate, e da esse inizierai a preparare il gioco.
 (Nella confezione di Galaxy Trucker abbiamo 150 carte [= 1 solo new Mazzo()], un nuovo new Mazzo() comporta aver comprato il gioco due volte)]
 
-Mazzo mazzo = new Mazzo(); -> Il mazzo da cui costrire il gioco.
+Mazzo mazzo = new Mazzo(); -> Il mazzo da cui costruire il gioco.
 
-Mazzo empty = new MazzoVuoto(); -> Genera un Mazzo assente di carte, se pesci da esso ti darà null.
+Mazzo empty = new MazzoVuoto(); -> Genera un Mazzo privo di carte, se peschi da esso ti darà null.
 
 Carta pescata = mazzo.pescadalMazzo(); -> Pesca una carta casuale dal mazzo e la rimuove da quest'ultimo.
 
@@ -24,4 +24,4 @@ empty.unisciMazzi(mazzo); -> Sposta tutte le carte di mazzo in empty
 mazzo.svuotaMazzo(); -> Libera il mazzo dalle carte
 
 *New* 
-mazzo.pescaAttivaEffetto(gioco); -> Passata il gioco, viene pescata una carta e immediatamente ne viene attivato l'effetto.
+mazzo.pescaAttivaEffetto(gioco); -> Passato il gioco, viene pescata una carta e immediatamente ne viene attivato l'effetto.

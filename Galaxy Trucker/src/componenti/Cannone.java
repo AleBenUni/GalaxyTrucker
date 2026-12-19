@@ -7,7 +7,7 @@ public class Cannone extends Componente{
 	public Cannone(int nCannoni, Connettore up, Connettore dx, Connettore sx, Connettore dw, String imagePath) {
 		super(up,dx,sx,dw,imagePath);
 		this.nCannoni=nCannoni;
-		posCannoni=Lato.up;	//Da controllare
+		posCannoni=Lato.UP;
 	}
 	
 	public int getNCannoni() {
@@ -28,7 +28,7 @@ public class Cannone extends Componente{
 	}
 	
 	public float getPotenzaFuoco() {
-		if(posCannoni==Lato.up)
+		if(posCannoni==Lato.UP)
 			return nCannoni;
 		else
 			return nCannoni / 2.0f;

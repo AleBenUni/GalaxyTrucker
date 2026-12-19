@@ -1,7 +1,7 @@
 package componenti;
 
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,10 +12,10 @@ import java.io.InputStream;
 import java.util.Map;
 
 public class Mucchio {
-	List<Componente> mucchio;
+	private List<Componente> mucchio;
 	
 	public Mucchio() {
-		 mucchio=new LinkedList<>();
+		 mucchio=new ArrayList<>();
 		
 	}
 	
@@ -61,10 +61,10 @@ public class Mucchio {
                 }
                 
 
-                Connettore connettoreUp = Connettore.valueOf(conUpStr.toLowerCase());
-                Connettore connettoreDx = Connettore.valueOf(conDxStr.toLowerCase());
-                Connettore connettoreSx = Connettore.valueOf(conSxStr.toLowerCase());
-                Connettore connettoreDw = Connettore.valueOf(conDwStr.toLowerCase());
+                Connettore connettoreUp = Connettore.valueOf(conUpStr.trim().toUpperCase());
+                Connettore connettoreDx = Connettore.valueOf(conDxStr.trim().toUpperCase());
+                Connettore connettoreSx = Connettore.valueOf(conSxStr.trim().toUpperCase());
+                Connettore connettoreDw = Connettore.valueOf(conDwStr.trim().toUpperCase());
 
                 String imagePath = (String) itemData.get("imagePath");
 
@@ -112,17 +112,13 @@ public class Mucchio {
             }
             Collections.shuffle(mucchio);
         } catch (IOException e) {
-            System.err.println("Errore durante la lettura o il parsing del file JSON '" + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Errore durante la lettura o il parsing del file JSON: " + e.getMessage());
         } catch (IllegalArgumentException e) { 
-            System.err.println("Errore: valore non valido per Enum Connettore o altro argomento illegale. Controlla i valori nel JSON. " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Errore: valore non valido per Enum Connettore o altro argomento illegale. Controlla i valori nel JSON: " + e.getMessage());
         } catch (ClassCastException e) { 
-            System.err.println("Errore: tipo di dato inatteso nel JSON (es. Capacita non è un numero intero, Speciale non è booleano). " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Errore: tipo di dato inatteso nel JSON (es. Capacita non è un numero intero, Speciale non è booleano): " + e.getMessage());
         } catch (Exception e) { 
              System.err.println("Errore imprevisto durante l'elaborazione di un oggetto JSON: " + e.getMessage());
-             e.printStackTrace();
         }
     }
 
@@ -154,7 +150,7 @@ public class Mucchio {
     
     public Componente pesca() {
     	if(!mucchio.isEmpty()) {
-    		return this.mucchio.remove(0);
+    		return this.mucchio.remove(this.mucchio.size() - 1);
     	}
     	return null;
     }

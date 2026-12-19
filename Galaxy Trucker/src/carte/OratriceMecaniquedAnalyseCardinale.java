@@ -15,8 +15,8 @@ public class OratriceMecaniquedAnalyseCardinale extends Carta{
 	}
 	
 	@Override
-	void attivaCarta(Gioco flotta) { 
-		System.out.println("\nE' tempo di giudicare il tuo viaggio, abbi fede nel tuo viaggio e sarai giustamente giustiziato!");
+	public void attivaCarta(Gioco flotta) { 
+		System.out.println("\nÈ tempo di giudicare il tuo viaggio, abbi fede nel tuo viaggio e sarai giustamente giustiziato!");
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
 		if (ordinate.isEmpty()) return;
 
@@ -24,9 +24,10 @@ public class OratriceMecaniquedAnalyseCardinale extends Carta{
 		for (int i = 0; i < ordinate.size(); i++) {
 			Nave nave = ordinate.get(i);
 			int premioOrdine = Math.max(0, (4 - i) * moltiplicatore);
-			int totale = nave.calcolaPunteggio() + premioOrdine + nave.getCreditoVolo();
+			int punteggioMerci = nave.calcolaPunteggio();
+			int totale = punteggioMerci + premioOrdine + nave.getCreditoVolo();
 			System.out.println("\nLa nave del giocatore " + nave.getColor() + " ha guadagnato " + totale
-					+ " crediti (merci: " + nave.calcolaPunteggio() + ", arrivo: " + premioOrdine
+					+ " crediti (merci: " + punteggioMerci + ", arrivo: " + premioOrdine
 					+ ", crediti di volo: " + nave.getCreditoVolo() + ")");
 		}
 		String ultimo = ordinate.get(ordinate.size() - 1).getColor();

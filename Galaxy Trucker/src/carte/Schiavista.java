@@ -8,7 +8,7 @@ import galaxyTrucker.Nave;
 
 public class Schiavista extends Carta{
 	//i cannoni per questo file sono merce, che verra settato a 0 (parlo di merce)
-	int cannonateRichieste;
+	private int cannonateRichieste;
 	public Schiavista(Integer id, String nome ,Livello livello, int ggVolo, int merce, int equipaggio, int credito) {
 		super(id, NomeSpeciale.SCHIAVISTI, nome, livello, ggVolo, merce, equipaggio, credito);
 		this.cannonateRichieste=merce;
@@ -27,9 +27,9 @@ public class Schiavista extends Carta{
 	}
 	
 	@Override 
-	void attivaCarta(Gioco flotta) { 
+	public void attivaCarta(Gioco flotta) { 
 	    List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
-	    Scanner scanner = new Scanner(System.in);
+	    Scanner scanner = flotta.getScanner();
 	    int perditaEquipaggio = Math.abs(this.getEquipaggio());
 	    
 	    System.out.println(toString() + 

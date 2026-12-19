@@ -1,13 +1,7 @@
 package carte;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
-import carte.Livello; 
-import pezzettini.Pedine;
-import carte.NomeSpeciale;
 import galaxyTrucker.Gioco;
 import galaxyTrucker.Nave;
 
@@ -15,11 +9,11 @@ public class Carta {
 	
 	
 	private final int id; 
-	int ggVolo; //Spazio Aperto puo cambiare questo attributo. Non più final 
+	private int ggVolo; //Spazio Aperto puo cambiare questo attributo. Non più final 
 	private final int credito; 
 	private final int equipaggio;
 	private int merce; //Non più final in quanto il dato sarà azzerato dalla carta Schiavisti
-	final String nome; //Rimosso private per le sottoclassi dello stesso pacchetto "Un membro senza modificatore di accesso () è accessibile solo all'interno delle classi nello stesso pacchetto"
+	private final String nome;
 	private final NomeSpeciale effetto;
 	private final Livello livello;
 
@@ -126,7 +120,7 @@ public class Carta {
     		naveLeader.setEquipaggioABordo(Math.max(0, naveLeader.getEquipaggioABordo()+equipaggio));
     	}
 	}
-    void attivaCarta(Gioco flotta) { 
+    public void attivaCarta(Gioco flotta) { 
     	
     	List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
     	if (ordinate.isEmpty()) return;

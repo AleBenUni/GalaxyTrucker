@@ -1,8 +1,8 @@
 package componenti;
 
 public class Batteria extends Componente{
-	int nEnergie;
-	int grandezzaBatteria;
+	private int nEnergie;
+	private final int grandezzaBatteria;
 	public Batteria(int grandezzaBatteria, Connettore up, Connettore dx, Connettore sx, Connettore dw, String imagePath) {
 		super(up,dx,sx,dw,imagePath);
 		if(grandezzaBatteria<=0)

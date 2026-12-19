@@ -6,11 +6,12 @@ public class Scudo extends Componente {
 	
 	public Scudo(Connettore up, Connettore dx, Connettore sx, Connettore dw, String imagePath) {
 		super(up,dx,sx,dw,imagePath);
-		latoProtettoUno=Lato.up;
-		latoProtettoDue=Lato.sx;
+		latoProtettoUno=Lato.UP;
+		latoProtettoDue=Lato.SX;
 	}
 	
 	
+	@Override
 	public boolean ruotaComponenteOrario(int gradi) {
 		if(super.ruotaComponenteOrario(gradi)) {
 			int nRotazioni=gradiToRotazioni(gradi);

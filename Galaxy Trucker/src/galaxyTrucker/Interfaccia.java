@@ -65,6 +65,11 @@ public class Interfaccia extends Application {
     
     private HBox areaComponentiHBox;
     private GridPane grigliaNave;
+    private Rectangle[][] grigliaRettangoli;
+    private List<Point2D> puntiGiorniCache;
+    private double cachedPlanciaW = -1;
+    private double cachedPlanciaH = -1;
+    private int cachedNumGiorni = -1;
     
     private Componente componenteLogico=null;
     private Mucchio mano;
@@ -74,6 +79,7 @@ public class Interfaccia extends Application {
     private static Gioco giocoDaUsare;
     private static CountDownLatch latchFineCostruzione;
     private static final AtomicBoolean chiusuraAnnullata = new AtomicBoolean(false);
+    private static final Random RANDOM = new Random();
     private final Map<String, Image> imageCache = new HashMap<>();
 
     public static void setParametriDiAvvio(Gioco gioco, CountDownLatch latch) {
@@ -156,7 +162,7 @@ public class Interfaccia extends Application {
         HBox contenitorePulsanti=new HBox(15);
         contenitorePulsanti.setPadding(new Insets(10));
         contenitorePulsanti.setAlignment(Pos.CENTER);
-        Button passaTurno=new Button("PassaTurno");
+        Button passaTurno=new Button("Passa Turno");
         Button termina=new Button("Termina");
         
         final int giocatori= nGiocatori;
@@ -252,8 +258,7 @@ public class Interfaccia extends Application {
     private Mucchio generaMano() {
     	Mucchio mano=new Mucchio();
     	Mucchio mucchio=gioco.getMucchio();
-    	Random random = new Random();
-        int nComponentiDisponibili=random.nextInt(4)+2;
+        int nComponentiDisponibili=RANDOM.nextInt(4)+2;
         if(!mucchio.isEmpty()) {
         	if(mucchio.dimensione()-nComponentiDisponibili<0)
         		nComponentiDisponibili=mucchio.dimensione();
@@ -339,131 +344,70 @@ public class Interfaccia extends Application {
     
 
     
-    private void popolaGrigliaNave(GridPane grigliaNave, Nave nave, int gCelleNave) {
-    	
-    	grigliaNave.getChildren().clear();
-    	
-        int nRighe = nave.getNRighe();
-        int nColonne = nave.getNColonne();
+    private void popolaGrigliaNave(GridPane grigliaNave, Nave naveCorrente, int gCelleNave) {
+        int nRighe = naveCorrente.getNRighe();
+        int nColonne = naveCorrente.getNColonne();
+
+        if (grigliaRettangoli == null || grigliaRettangoli.length != nRighe || grigliaRettangoli[0].length != nColonne) {
+            grigliaNave.getChildren().clear();
+            grigliaRettangoli = new Rectangle[nRighe][nColonne];
+            for (int i = 0; i < nRighe; i++) {
+                for (int j = 0; j < nColonne; j++) {
+                    Rectangle cellaGrafica = new Rectangle(gCelleNave, gCelleNave);
+                    cellaGrafica.setSmooth(true);
+                    cellaGrafica.setArcWidth(12);
+                    cellaGrafica.setArcHeight(12);
+                    final int r = i;
+                    final int c = j;
+                    cellaGrafica.setOnMouseClicked(event -> {
+                        if (componenteLogico != null && indiceCorrente != null) {
+                            if (this.nave.setCella(new Posizione(r, c), componenteLogico)) {
+                                mano.removeComponenteAt(indiceCorrente);
+                                componenteLogico = null;
+                                indiceCorrente = null;
+                                popolaAreaComponentiHBox(this.areaComponentiHBox, gComponentiDisponibili, gioco);
+                                popolaGrigliaNave(this.grigliaNave, this.nave, gCelleNave);
+                            }
+                        }
+                    });
+                    grigliaRettangoli[i][j] = cellaGrafica;
+                    grigliaNave.add(cellaGrafica, j, i);
+                }
+            }
+        }
 
         for (int i = 0; i < nRighe; i++) {
             for (int j = 0; j < nColonne; j++) {
-                Rectangle cellaGrafica = new Rectangle(gCelleNave, gCelleNave);
-                cellaGrafica.setSmooth(true);
-                cellaGrafica.setArcWidth(12);
-                cellaGrafica.setArcHeight(12);
-                Cella cellaLogica = nave.getCella(new Posizione(i, j));
+                Rectangle cellaGrafica = grigliaRettangoli[i][j];
+                Cella cellaLogica = naveCorrente.getCella(new Posizione(i, j));
+                cellaGrafica.setRotate(0);
 
-                if(cellaLogica!=null) {
-                	if(cellaLogica.isUtilizzabile()) {
-                        if(cellaLogica.getComponente()==null) {
+                if (cellaLogica != null) {
+                    if (cellaLogica.isUtilizzabile()) {
+                        if (cellaLogica.getComponente() == null) {
                             cellaGrafica.setFill(Color.LIGHTCYAN.deriveColor(0, 1.0, 0.9, 0.6));
                             cellaGrafica.setStroke(Color.CADETBLUE.deriveColor(0, 1.0, 0.8, 0.7));
                             cellaGrafica.setStrokeWidth(1.0);
                         } else {
-                            if(cellaLogica.isConnesso()) {
-                            	try {
-	                                String imagePath=cellaLogica.getComponente().getImagePath();
-	                                Image img = caricaImmagine(imagePath);
-	                                cellaGrafica.setFill(new ImagePattern(img));
-	                            } catch (Exception e) {
-	                                System.err.println("Errore caricamento immagine: " + e.getMessage());
-	                                cellaGrafica.setFill(Color.GREEN);
-	                            }
-	                            cellaGrafica.setStroke(Color.GREEN);
-	                            cellaGrafica.setStrokeWidth(1.5);
-                            }else {
-                            	try {
-                                    String imagePath=cellaLogica.getComponente().getImagePath();
-                                    Image img = caricaImmagine(imagePath);
-                                    cellaGrafica.setFill(new ImagePattern(img));
-                                } catch (Exception e) {
-                                    System.err.println("Errore caricamento immagine: " + e.getMessage());
-                                    cellaGrafica.setFill(Color.RED);
-                                }
-                            	
-                                cellaGrafica.setStroke(Color.RED);
-                                cellaGrafica.setStrokeWidth(1.5);
+                            boolean connesso = cellaLogica.isConnesso();
+                            try {
+                                String imagePath = cellaLogica.getComponente().getImagePath();
+                                Image img = caricaImmagine(imagePath);
+                                cellaGrafica.setFill(new ImagePattern(img));
+                            } catch (Exception e) {
+                                System.err.println("Errore caricamento immagine: " + e.getMessage());
+                                cellaGrafica.setFill(connesso ? Color.GREEN : Color.RED);
                             }
+                            cellaGrafica.setStroke(connesso ? Color.GREEN : Color.RED);
+                            cellaGrafica.setStrokeWidth(1.5);
                             cellaGrafica.setRotate(cellaLogica.getComponente().getRotations());
-                        	
                         }
-                    } else {	//Cella non utilizzabile
-                       
-                            cellaGrafica.setFill(Color.valueOf("#2E2E2E"));
-                            cellaGrafica.setStroke(Color.valueOf("#202020"));
-                            cellaGrafica.setStrokeWidth(0.5);
+                    } else {
+                        cellaGrafica.setFill(Color.valueOf("#2E2E2E"));
+                        cellaGrafica.setStroke(Color.valueOf("#202020"));
+                        cellaGrafica.setStrokeWidth(0.5);
                     }
-                }/*
-                
-                Cella cellaLogica = nave.getCella(new Posizione(i, j));
-                if(cellaLogica!=null) {
-                    Componente compInCella=cellaLogica.getComponente();
-                    // --- CASO 1: LA CELLA CONTIENE UN COMPONENTE ---
-                    if(compInCella!=null) {
-                        try {
-                            String imagePath = compInCella.getImagePath();
-                            if(imagePath==null || imagePath.isBlank()) {
-                                throw new Exception("Percorso immagine nullo per " + compInCella.getClass().getSimpleName());
-                            }
-                            Image img=new Image(getClass().getResourceAsStream(imagePath));
-                            if(img.isError()) {
-                                throw new IOException("Risorsa immagine non trovata o corrotta: " + imagePath);
-                            }
-                            cellaGrafica.setFill(new ImagePattern(img));
-
-                        }catch (Exception e) {
-                            System.err.println("Errore caricamento immagine per cella ("+i+","+j+"): " + e.getMessage());
-                            // Se l'immagine non carica, usa un colore di errore come riempimento
-                            cellaGrafica.setFill(Color.DEEPPINK);
-                        }
-                        
-                        // Ora decidiamo il colore del BORDO in base allo stato
-                        if(cellaLogica.isUtilizzabile() && cellaLogica.isConnesso()) {
-                            // BORDO VERDE: Componente funzionante e ben connesso
-                            cellaGrafica.setStroke(Color.LIMEGREEN);
-                            cellaGrafica.setStrokeWidth(2.5);
-                        }else {
-                            // BORDO ROSSO: Componente piazzato ma con problemi (non utilizzabile o non connesso)
-                            cellaGrafica.setStroke(Color.RED);
-                            cellaGrafica.setStrokeWidth(2.5);
-                        }
-                        
-                        cellaGrafica.setRotate(cellaLogica.getComponente().getRotations());
-
-                    }else {
-                        // --- CASO 2: LA CELLA È VUOTA ---
-                        if(cellaLogica.isUtilizzabile()) {
-                            // Spazio disponibile per il piazzamento
-                            cellaGrafica.setFill(Color.LIGHTCYAN.deriveColor(0, 1.0, 0.9, 0.20));
-                            cellaGrafica.setStroke(Color.CADETBLUE.deriveColor(0, 1.0, 0.8, 0.7));
-                            cellaGrafica.setStrokeWidth(1.0);
-                        }else {
-                            // Spazio non utilizzabile (fuori dalla nave)
-                            cellaGrafica.setFill(Color.valueOf("#2E2E2E"));
-                            cellaGrafica.setStroke(Color.valueOf("#202020"));
-                            cellaGrafica.setStrokeWidth(0.5);
-                        }
-                    }
-                } else {
-                    // Caso di sicurezza se getCella potesse mai restituire null
-                    cellaGrafica.setFill(Color.BLACK);
-                }*/
-                	
-                final int r = i;
-                final int c = j;
-                cellaGrafica.setOnMouseClicked(event -> {
-                	if(componenteLogico!=null && indiceCorrente!=null) {
-                		if(nave.setCella(new Posizione(r,c), componenteLogico)) {
-                			mano.removeComponenteAt(indiceCorrente);
-                			componenteLogico=null;
-                			indiceCorrente=null;
-                			popolaAreaComponentiHBox(this.areaComponentiHBox, gComponentiDisponibili, gioco);
-                			popolaGrigliaNave(grigliaNave, nave, gCelleNave);
-                		}
-                	}
-                });
-                grigliaNave.add(cellaGrafica, j, i);
+                }
             }
         }
     }
@@ -543,48 +487,55 @@ public class Interfaccia extends Application {
             if (semiasseB < rCerchioGiorno * 0.5) semiasseB = rCerchioGiorno * 0.5; 
         }
         
-        double h = Math.pow(semiasseA - semiasseB, 2) / Math.pow(semiasseA + semiasseB, 2);
-        double perimetroApprossimato = Math.PI * (semiasseA + semiasseB) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
-        
-        if (Double.isNaN(perimetroApprossimato) || perimetroApprossimato <=0 || numGiorni == 0) {
-            perimetroApprossimato = 2 * Math.PI * Math.sqrt((semiasseA*semiasseA + semiasseB*semiasseB)/2);
-            if (numGiorni == 0 && perimetroApprossimato <=0) perimetroApprossimato = 1;
-        }
+        List<Point2D> puntiGiorni;
+        if (puntiGiorniCache != null && cachedNumGiorni == numGiorni
+                && cachedPlanciaW == larghezzaTotalePane && cachedPlanciaH == altezzaTotalePane) {
+            puntiGiorni = puntiGiorniCache;
+        } else {
+            double h = Math.pow(semiasseA - semiasseB, 2) / Math.pow(semiasseA + semiasseB, 2);
+            double perimetroApprossimato = Math.PI * (semiasseA + semiasseB) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
 
-        double distanzaTargetTraGiorni = (numGiorni > 0) ? (perimetroApprossimato / numGiorni) : 0;
-        List<Point2D> puntiGiorni = new ArrayList<>();
-
-        if (numGiorni > 0) {
-            double angoloCorrente = -Math.PI / 2; 
-            Point2D puntoPrecedente = new Point2D(
-                    centroX_contenuto + semiasseA * Math.cos(angoloCorrente),
-                    centroY_contenuto + semiasseB * Math.sin(angoloCorrente)
-            );
-            puntiGiorni.add(puntoPrecedente);
-            double deltaAngoloMoltoPiccolo = 0.001; 
-
-            for (int i = 1; i < numGiorni; i++) {
-                double lunghezzaArcoAccumulata = 0;
-                Point2D prossimoPuntoCalcolato = puntoPrecedente; 
-                Point2D ultimoPuntoStep = puntoPrecedente;
-
-                while(lunghezzaArcoAccumulata < distanzaTargetTraGiorni) {
-                    angoloCorrente += deltaAngoloMoltoPiccolo;
-                    Point2D puntoTestCorrente = new Point2D(
-                        centroX_contenuto + semiasseA * Math.cos(angoloCorrente),
-                        centroY_contenuto + semiasseB * Math.sin(angoloCorrente)
-                    );
-                    lunghezzaArcoAccumulata += ultimoPuntoStep.distance(puntoTestCorrente);
-                    ultimoPuntoStep = puntoTestCorrente;
-
-                    if (lunghezzaArcoAccumulata >= distanzaTargetTraGiorni || angoloCorrente > 3 * Math.PI) { 
-                        prossimoPuntoCalcolato = ultimoPuntoStep;
-                        break;
-                    }
-                }
-                puntiGiorni.add(prossimoPuntoCalcolato);
-                puntoPrecedente = prossimoPuntoCalcolato;
+            if (Double.isNaN(perimetroApprossimato) || perimetroApprossimato <= 0 || numGiorni == 0) {
+                perimetroApprossimato = 2 * Math.PI * Math.sqrt((semiasseA * semiasseA + semiasseB * semiasseB) / 2);
+                if (numGiorni == 0 && perimetroApprossimato <= 0) perimetroApprossimato = 1;
             }
+
+            double distanzaTargetTraGiorni = (numGiorni > 0) ? (perimetroApprossimato / numGiorni) : 0;
+            puntiGiorni = new ArrayList<>(numGiorni);
+
+            if (numGiorni > 0) {
+                double angoloCorrente = -Math.PI / 2;
+                double prevX = centroX_contenuto + semiasseA * Math.cos(angoloCorrente);
+                double prevY = centroY_contenuto + semiasseB * Math.sin(angoloCorrente);
+                puntiGiorni.add(new Point2D(prevX, prevY));
+                double deltaAngolo = 0.002;
+
+                for (int i = 1; i < numGiorni; i++) {
+                    double lunghezzaArcoAccumulata = 0;
+                    double lastX = prevX;
+                    double lastY = prevY;
+
+                    while (lunghezzaArcoAccumulata < distanzaTargetTraGiorni) {
+                        angoloCorrente += deltaAngolo;
+                        double curX = centroX_contenuto + semiasseA * Math.cos(angoloCorrente);
+                        double curY = centroY_contenuto + semiasseB * Math.sin(angoloCorrente);
+                        lunghezzaArcoAccumulata += Math.hypot(curX - lastX, curY - lastY);
+                        lastX = curX;
+                        lastY = curY;
+
+                        if (lunghezzaArcoAccumulata >= distanzaTargetTraGiorni || angoloCorrente > 3 * Math.PI) {
+                            break;
+                        }
+                    }
+                    puntiGiorni.add(new Point2D(lastX, lastY));
+                    prevX = lastX;
+                    prevY = lastY;
+                }
+            }
+            puntiGiorniCache = puntiGiorni;
+            cachedNumGiorni = numGiorni;
+            cachedPlanciaW = larghezzaTotalePane;
+            cachedPlanciaH = altezzaTotalePane;
         }
 
         for (int i = 0; i < puntiGiorni.size(); i++) {
@@ -657,19 +608,16 @@ public class Interfaccia extends Application {
     
     private void mostraErroreEChiudi(String titolo, String messaggio) {
         System.err.println(titolo + ": " + messaggio);
-        // Alert alert = new Alert(Alert.AlertType.ERROR);
-        // alert.setTitle(titolo); alert.setHeaderText(null); alert.setContentText(messaggio);
-        // alert.showAndWait();
-        // javafx.application.Platform.exit();
+        chiusuraAnnullata.set(true);
+        if (latchFineCostruzione != null && latchFineCostruzione.getCount() > 0) {
+            latchFineCostruzione.countDown();
+        }
+        Platform.exit();
     }
-
-    /*public static void main(String[] args) {
-        launch(args);
-    }*/
     
     public static void main(String[] args) {
     	
-    	Scanner scanner=new Scanner(System.in);
+    	Scanner scanner = Gioco.getInputScanner();
     	int nGiocatori = 0;
     	Livello livello;
     	
@@ -732,7 +680,6 @@ public class Interfaccia extends Application {
                 System.err.println("Thread di gioco interrotto.");
             } finally {
                 System.out.println("THREAD GIOCO: Partita terminata. Chiusura applicazione.");
-                scanner.close();
                 Platform.exit(); // Chiude l'applicazione JavaFX se è ancora attiva
                 System.exit(0); // Uscita di sicurezza
             }

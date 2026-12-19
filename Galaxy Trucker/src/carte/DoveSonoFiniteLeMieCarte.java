@@ -1,13 +1,13 @@
 package carte;
 
-public class DoveSonoFiniteLeMieCarte extends NullPointerException {
+public class DoveSonoFiniteLeMieCarte extends RuntimeException {
 
 	public DoveSonoFiniteLeMieCarte() {
 		super();
 	}
 
-	public Carta getCartaDemergenza() {
-		System.err.println("Il mazzo e' terminato");
+	public Carta getCartaEmergenza() {
+		System.err.println("Il mazzo è terminato");
 		return new OratriceMecaniquedAnalyseCardinale(151, "Oratrice Mecanique d'Analyse Cardinale", Livello.III , 0, 0, 0, 0);
 	}
 	

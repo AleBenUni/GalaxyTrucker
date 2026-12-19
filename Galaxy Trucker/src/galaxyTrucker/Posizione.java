@@ -33,5 +33,10 @@ public class Posizione {
         // Genera un codice hash usando i valori di riga e colonna
         return Objects.hash(riga, colonna);
     }
+
+    @Override
+    public String toString() {
+        return "(" + riga + "," + colonna + ")";
+    }
 }
 

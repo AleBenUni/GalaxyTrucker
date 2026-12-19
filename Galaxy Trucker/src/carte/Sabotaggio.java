@@ -10,6 +10,8 @@ import galaxyTrucker.Posizione;
 
 public class Sabotaggio extends Carta {
 
+	private static final Random RAND = new Random();
+
 	public Sabotaggio(Integer id, String nome, Livello livello, int ggVolo, int merce,
 			int equipaggio, int credito) {
 		super(id, NomeSpeciale.SABOTAGGIO, nome, livello, ggVolo, merce, equipaggio, credito);
@@ -21,12 +23,11 @@ public class Sabotaggio extends Carta {
 	}
 
 	@Override
-	 void attivaCarta(Gioco flotta) { 
+	public void attivaCarta(Gioco flotta) { 
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
 		if (ordinate.isEmpty()) return;
 		int equipNave = Integer.MAX_VALUE;
 		int naveBersaglio = 0;
-		Random rand = new Random();
 
 		// Tra più navi in parità per minor equipaggio, resta selezionata quella più avanti (ordine di rotta)
 		for (int i = 0; i < ordinate.size(); i++) {
@@ -43,8 +44,8 @@ public class Sabotaggio extends Carta {
 
 		boolean colpito = false;
 		for (int tentativo = 0; tentativo < 3; tentativo++) {
-			int tiroColonna = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 7 + bersaglio.getCentroCol();
-			int tiroRiga = rand.nextInt(6) + 1 + rand.nextInt(6) + 1 - 7 + bersaglio.getCentroRighe();
+			int tiroColonna = RAND.nextInt(6) + 1 + RAND.nextInt(6) + 1 - 7 + bersaglio.getCentroCol();
+			int tiroRiga = RAND.nextInt(6) + 1 + RAND.nextInt(6) + 1 - 7 + bersaglio.getCentroRighe();
 			Cella cella = bersaglio.getCella(new Posizione(tiroRiga, tiroColonna));
 			if (cella != null && cella.getComponente() != null) {
 				bersaglio.eliminaComponente(tiroRiga, tiroColonna);

@@ -1,12 +1,12 @@
 package componenti;
 
 public enum Connettore {
-	assente,singolo, doppio, multiplo;
+	ASSENTE, SINGOLO, DOPPIO, MULTIPLO;
 	
 	public boolean connection(Connettore connettore) {
-		if(this==multiplo&&connettore!=assente || this!=assente&&connettore==multiplo)
+		if(this==MULTIPLO&&connettore!=ASSENTE || this!=ASSENTE&&connettore==MULTIPLO)
 			return true;
-		else if(this==assente&&connettore==assente)
+		else if(this==ASSENTE&&connettore==ASSENTE)
 			return true;
 		else if(this==connettore)
 			return true;

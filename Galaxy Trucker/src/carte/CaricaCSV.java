@@ -50,7 +50,7 @@ public class CaricaCSV {
                          Map<Merce,Integer> mappa = new EnumMap<>(Merce.class);
                          for (String coppia : coppie) {
                              String[] kv = coppia.split(":");
-                             Merce tipo = Merce.valueOf(kv[0]);
+                             Merce tipo = Merce.valueOf(kv[0].trim().toUpperCase());
                              int qta    = Integer.parseInt(kv[1].trim());
                              mappa.put(tipo, qta);
                          }// cercata fino a qua
@@ -66,7 +66,7 @@ public class CaricaCSV {
 	            	Map<Merce,Integer> mappa = new EnumMap<>(Merce.class);
 	            	for (String coppia : coppie) {
 	            		String[] kv = coppia.split(":");
-	            		Merce tipo = Merce.valueOf(kv[0]);
+	            		Merce tipo = Merce.valueOf(kv[0].trim().toUpperCase());
 	            		int qta = Integer.parseInt(kv[1].trim());
 	            		mappa.put(tipo, qta);
 	            	}
@@ -96,8 +96,8 @@ public class CaricaCSV {
 	            	String[] coppie2 = raw3.split(",");
 	            	for (String coppia : coppie2) {
 	            		String[] kv = coppia.split(":");
-	            		Dimensione dimensione = Dimensione.valueOf(kv[0]);
-	            		Lato lato = Lato.valueOf(kv[1]);
+	            		Dimensione dimensione = Dimensione.valueOf(kv[0].trim().toUpperCase());
+	            		Lato lato = Lato.valueOf(kv[1].trim().toUpperCase());
 	            		meteora.add(new Meteorite(dimensione, lato));
 	            	}
 	            	carta = new PioggiaMeteoriti(id, nome, livello, ggVolo, merce, equipaggio, credito, meteora);

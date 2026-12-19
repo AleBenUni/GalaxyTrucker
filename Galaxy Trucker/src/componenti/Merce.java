@@ -1,10 +1,10 @@
 package componenti;
 
 public enum Merce {
-	rosso (4), 
-	giallo (3), 
-	verde (2), 
-	blu (1);
+	ROSSO (4), 
+	GIALLO (3), 
+	VERDE (2), 
+	BLU (1);
 	
 	protected final int valore;
 	

@@ -9,7 +9,7 @@ public class Cabina extends Componente{
 		super(up,dx,sx,dw,imagePath);
 		this.postiEquipaggio=postiEquipaggio;
 		this.nEquipaggio=postiEquipaggio;
-		this.tipoEquipaggio=Equipaggio.umano;
+		this.tipoEquipaggio=Equipaggio.UMANO;
 	}
 	
 	public void setTipoEquipaggio(Equipaggio tipoEquipaggio) {

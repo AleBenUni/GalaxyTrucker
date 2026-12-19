@@ -1,5 +1,5 @@
 package componenti;
 
 public enum Equipaggio {
-	umano, alienoViola, alienoGiallo;
+	UMANO, ALIENO_VIOLA, ALIENO_MARRONE;
 }

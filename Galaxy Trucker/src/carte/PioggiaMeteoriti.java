@@ -13,6 +13,7 @@ import galaxyTrucker.Nave;
 import galaxyTrucker.Posizione;
 
 public class PioggiaMeteoriti extends Carta{
+	private static final Random RAND = new Random();
 	private final List<Meteorite> meteoriti;
 
 	public PioggiaMeteoriti(Integer id, String nome, Livello livello, int ggVolo, int merce,
@@ -29,22 +30,22 @@ public class PioggiaMeteoriti extends Carta{
 	private Posizione trovaPrimoImpatto(Nave nave, Lato lato, int idx) {
 	    int nR = nave.getNRighe();
 	    int nC = nave.getNColonne();
-	    if (lato == Lato.up && idx >= 0 && idx < nC) {
+	    if (lato == Lato.UP && idx >= 0 && idx < nC) {
 	        for (int r = 0; r < nR; r++) {
 	            if (nave.getCella(new Posizione(r, idx)).getComponente() != null)
 	                return new Posizione(r, idx);
 	        }
-	    } else if (lato == Lato.dw && idx >= 0 && idx < nC) {
+	    } else if (lato == Lato.DW && idx >= 0 && idx < nC) {
 	        for (int r = nR - 1; r >= 0; r--) {
 	            if (nave.getCella(new Posizione(r, idx)).getComponente() != null)
 	                return new Posizione(r, idx);
 	        }
-	    } else if (lato == Lato.sx && idx >= 0 && idx < nR) {
+	    } else if (lato == Lato.SX && idx >= 0 && idx < nR) {
 	        for (int c = 0; c < nC; c++) {
 	            if (nave.getCella(new Posizione(idx, c)).getComponente() != null)
 	                return new Posizione(idx, c);
 	        }
-	    } else if (lato == Lato.dx && idx >= 0 && idx < nR) {
+	    } else if (lato == Lato.DX && idx >= 0 && idx < nR) {
 	        for (int c = nC - 1; c >= 0; c--) {
 	            if (nave.getCella(new Posizione(idx, c)).getComponente() != null)
 	                return new Posizione(idx, c);
@@ -68,17 +69,16 @@ public class PioggiaMeteoriti extends Carta{
 	}
 
 	@Override
-	void attivaCarta(Gioco flotta) {
+	public void attivaCarta(Gioco flotta) {
 	    List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
-	    Scanner scanner = new Scanner(System.in);
-	    Random rand = new Random();
+	    Scanner scanner = flotta.getScanner();
 
 	    for (Meteorite m : meteoriti) {
-	        int tiroDadi = rand.nextInt(6) + 1 + rand.nextInt(6) + 1; // somma 2d6: 2..12 (centro=7)
+	        int tiroDadi = RAND.nextInt(6) + 1 + RAND.nextInt(6) + 1; // somma 2d6: 2..12 (centro=7)
 	        System.out.println("\nLancio dei dadi per " + m + ", risultato: " + tiroDadi);
 
 	        for (Nave nave : ordinate) {
-	            int idx = (m.getLato() == Lato.up || m.getLato() == Lato.dw)
+	            int idx = (m.getLato() == Lato.UP || m.getLato() == Lato.DW)
 	                    ? (tiroDadi - 7 + nave.getCentroCol())
 	                    : (tiroDadi - 7 + nave.getCentroRighe());
 
@@ -91,9 +91,9 @@ public class PioggiaMeteoriti extends Carta{
 	            Componente colpito = nave.getCella(impatto).getComponente();
 	            boolean difeso = false;
 
-	            if (m.getDimensione() == Dimensione.piccolo) {
+	            if (m.getDimensione() == Dimensione.PICCOLO) {
 	                // Un meteorite piccolo rimbalza su un lato liscio rivolto verso la direzione di arrivo
-	                if (colpito.getConnettori(m.getLato()) == Connettore.assente) {
+	                if (colpito.getConnettori(m.getLato()) == Connettore.ASSENTE) {
 	                    System.out.println("Giocatore " + nave.getColor() + ": meteorite piccolo rimbalza sul lato liscio.");
 	                    difeso = true;
 	                } else if (nave.isLatoProtetto(m.getLato()) && nave.getEnergiaNave() >= 1) {

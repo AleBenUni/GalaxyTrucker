@@ -70,7 +70,7 @@ public class TestCaricamentoImmagine extends Application {
             Label erroreLabel = new Label("È stata lanciata un'eccezione:\n" + e.getMessage());
             erroreLabel.setTextFill(Color.WHITE);
             root.getChildren().addAll(titoloLabel, esitoLabel, erroreLabel);
-            e.printStackTrace();
+            System.err.println("Errore durante il test caricamento immagine: " + e.getMessage());
         }
 
         Scene scene = new Scene(root, 600, 400);

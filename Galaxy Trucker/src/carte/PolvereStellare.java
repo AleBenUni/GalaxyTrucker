@@ -12,7 +12,7 @@ public class PolvereStellare extends Carta {
 	}
 	
 	@Override
-	void attivaCarta(Gioco flotta) {
+	public void attivaCarta(Gioco flotta) {
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
 		// In ordine inverso di rotta, ogni giocatore perde 1 giorno di volo per connettore esposto
 		for (int i = ordinate.size() - 1; i >= 0; i--) {

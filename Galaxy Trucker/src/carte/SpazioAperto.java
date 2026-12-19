@@ -1,7 +1,6 @@
 package carte;
 
 import java.util.List;
-import java.util.Scanner;
 
 import galaxyTrucker.Gioco;
 import galaxyTrucker.Nave;
@@ -15,11 +14,11 @@ public class SpazioAperto extends Carta{
 	
 	@Override
 	public String toString() {
-	    return super.toString() + ". Al momento ti potresti spostare di " + ggVolo + " giorni, contando la tua potenza motrice";
+	    return super.toString() + ". Al momento ti potresti spostare di " + getGiorniVolo() + " giorni, contando la tua potenza motrice";
 	}
 	
 	@Override 
-	 void attivaCarta(Gioco flotta) { 
+	public void attivaCarta(Gioco flotta) { 
 		System.out.println("Spazio Aperto: \n");
 		List<Nave> ordinate = flotta.getFlottaNaveOrdinata();
 	    

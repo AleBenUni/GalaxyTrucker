@@ -5,7 +5,7 @@ import java.util.Arrays;
 public class Stiva extends Componente{
 	private int grandezzaStiva;
 	private Merce[] carico;
-	boolean stivaSpeciale;
+	private boolean stivaSpeciale;
 	public Stiva(int grandezzaStiva, boolean stivaSpeciale, Connettore up, Connettore dx, Connettore sx, Connettore dw, String imagePath) {
 		super(up,dx,sx,dw,imagePath);
 		this.grandezzaStiva=grandezzaStiva;
